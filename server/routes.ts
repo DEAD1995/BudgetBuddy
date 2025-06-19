@@ -1,0 +1,226 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertExpenseSchema, insertBillSchema, insertIncomeSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Expenses routes
+  app.get("/api/expenses", async (req, res) => {
+    try {
+      const expenses = await storage.getExpenses();
+      res.json(expenses);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des dépenses" });
+    }
+  });
+
+  app.get("/api/expenses/:year/:month", async (req, res) => {
+    try {
+      const year = parseInt(req.params.year);
+      const month = parseInt(req.params.month);
+      const expenses = await storage.getExpensesByMonth(year, month);
+      res.json(expenses);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des dépenses du mois" });
+    }
+  });
+
+  app.post("/api/expenses", async (req, res) => {
+    try {
+      const validated = insertExpenseSchema.parse(req.body);
+      const expense = await storage.createExpense(validated);
+      res.json(expense);
+    } catch (error) {
+      res.status(400).json({ message: "Données invalides pour la dépense" });
+    }
+  });
+
+  app.put("/api/expenses/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validated = insertExpenseSchema.partial().parse(req.body);
+      const expense = await storage.updateExpense(id, validated);
+      if (!expense) {
+        return res.status(404).json({ message: "Dépense non trouvée" });
+      }
+      res.json(expense);
+    } catch (error) {
+      res.status(400).json({ message: "Données invalides pour la mise à jour" });
+    }
+  });
+
+  app.delete("/api/expenses/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteExpense(id);
+      if (!success) {
+        return res.status(404).json({ message: "Dépense non trouvée" });
+      }
+      res.json({ message: "Dépense supprimée avec succès" });
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la suppression" });
+    }
+  });
+
+  // Bills routes
+  app.get("/api/bills", async (req, res) => {
+    try {
+      const bills = await storage.getBills();
+      res.json(bills);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des factures" });
+    }
+  });
+
+  app.get("/api/bills/:year/:month", async (req, res) => {
+    try {
+      const year = parseInt(req.params.year);
+      const month = parseInt(req.params.month);
+      const bills = await storage.getBillsByMonth(year, month);
+      res.json(bills);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des factures du mois" });
+    }
+  });
+
+  app.post("/api/bills", async (req, res) => {
+    try {
+      const validated = insertBillSchema.parse(req.body);
+      const bill = await storage.createBill(validated);
+      res.json(bill);
+    } catch (error) {
+      res.status(400).json({ message: "Données invalides pour la facture" });
+    }
+  });
+
+  app.put("/api/bills/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validated = insertBillSchema.partial().parse(req.body);
+      const bill = await storage.updateBill(id, validated);
+      if (!bill) {
+        return res.status(404).json({ message: "Facture non trouvée" });
+      }
+      res.json(bill);
+    } catch (error) {
+      res.status(400).json({ message: "Données invalides pour la mise à jour" });
+    }
+  });
+
+  app.delete("/api/bills/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteBill(id);
+      if (!success) {
+        return res.status(404).json({ message: "Facture non trouvée" });
+      }
+      res.json({ message: "Facture supprimée avec succès" });
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la suppression" });
+    }
+  });
+
+  // Income routes
+  app.get("/api/income", async (req, res) => {
+    try {
+      const income = await storage.getIncome();
+      res.json(income);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des revenus" });
+    }
+  });
+
+  app.get("/api/income/:year/:month", async (req, res) => {
+    try {
+      const year = parseInt(req.params.year);
+      const month = parseInt(req.params.month);
+      const income = await storage.getIncomeByMonth(year, month);
+      res.json(income);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des revenus du mois" });
+    }
+  });
+
+  app.post("/api/income", async (req, res) => {
+    try {
+      const validated = insertIncomeSchema.parse(req.body);
+      const income = await storage.createIncome(validated);
+      res.json(income);
+    } catch (error) {
+      res.status(400).json({ message: "Données invalides pour le revenu" });
+    }
+  });
+
+  app.put("/api/income/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validated = insertIncomeSchema.partial().parse(req.body);
+      const income = await storage.updateIncome(id, validated);
+      if (!income) {
+        return res.status(404).json({ message: "Revenu non trouvé" });
+      }
+      res.json(income);
+    } catch (error) {
+      res.status(400).json({ message: "Données invalides pour la mise à jour" });
+    }
+  });
+
+  app.delete("/api/income/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteIncome(id);
+      if (!success) {
+        return res.status(404).json({ message: "Revenu non trouvé" });
+      }
+      res.json({ message: "Revenu supprimé avec succès" });
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la suppression" });
+    }
+  });
+
+  // Analytics routes
+  app.get("/api/stats/:year/:month", async (req, res) => {
+    try {
+      const year = parseInt(req.params.year);
+      const month = parseInt(req.params.month);
+      const stats = await storage.getMonthlyStats(year, month);
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des statistiques" });
+    }
+  });
+
+  app.get("/api/transactions", async (req, res) => {
+    try {
+      const transactions = await storage.getAllTransactions();
+      res.json(transactions);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des transactions" });
+    }
+  });
+
+  app.get("/api/transactions/:year/:month", async (req, res) => {
+    try {
+      const year = parseInt(req.params.year);
+      const month = parseInt(req.params.month);
+      const transactions = await storage.getTransactionsByMonth(year, month);
+      res.json(transactions);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des transactions du mois" });
+    }
+  });
+
+  app.get("/api/categories/:year/:month", async (req, res) => {
+    try {
+      const year = parseInt(req.params.year);
+      const month = parseInt(req.params.month);
+      const breakdown = await storage.getCategoryBreakdown(year, month);
+      res.json(breakdown);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération de la répartition par catégorie" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

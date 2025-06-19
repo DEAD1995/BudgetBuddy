@@ -1,0 +1,77 @@
+import { pgTable, text, serial, decimal, date, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const expenses = pgTable("expenses", {
+  id: serial("id").primaryKey(),
+  date: date("date").notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const bills = pgTable("bills", {
+  id: serial("id").primaryKey(),
+  date: date("date").notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  description: text("description").notNull(),
+  type: text("type").notNull(), // 'recurrente' or 'ponctuelle'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const income = pgTable("income", {
+  id: serial("id").primaryKey(),
+  date: date("date").notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  description: text("description").notNull(),
+  type: text("type").notNull(), // 'salaire', 'freelance', 'investissement', etc.
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertExpenseSchema = createInsertSchema(expenses).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBillSchema = createInsertSchema(bills).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertIncomeSchema = createInsertSchema(income).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type Expense = typeof expenses.$inferSelect;
+export type InsertExpense = z.infer<typeof insertExpenseSchema>;
+export type Bill = typeof bills.$inferSelect;
+export type InsertBill = z.infer<typeof insertBillSchema>;
+export type Income = typeof income.$inferSelect;
+export type InsertIncome = z.infer<typeof insertIncomeSchema>;
+
+export type Transaction = {
+  id: number;
+  date: string;
+  amount: string;
+  description: string;
+  category: string;
+  type: 'expense' | 'bill' | 'income';
+  createdAt: Date;
+};
+
+export type MonthlyStats = {
+  totalIncome: number;
+  totalExpenses: number;
+  totalBills: number;
+  balance: number;
+  transactionCount: number;
+};
+
+export type CategoryBreakdown = {
+  category: string;
+  amount: number;
+  percentage: number;
+  color: string;
+};
