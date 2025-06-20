@@ -30,7 +30,7 @@ const typeOptions = [
 ];
 
 const categoryOptions = [
-  { value: "", label: "Toutes catégories" },
+  { value: "all", label: "Toutes catégories" },
   { value: "alimentation", label: "Alimentation" },
   { value: "transport", label: "Transport" },
   { value: "logement", label: "Logement" },
@@ -43,7 +43,7 @@ const categoryOptions = [
 export default function History() {
   const [period, setPeriod] = useState("current");
   const [typeFilter, setTypeFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -60,7 +60,7 @@ export default function History() {
     }
 
     // Category filter
-    if (categoryFilter && transaction.category.toLowerCase() !== categoryFilter) {
+    if (categoryFilter !== "all" && transaction.category.toLowerCase() !== categoryFilter) {
       return false;
     }
 
