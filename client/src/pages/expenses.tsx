@@ -6,6 +6,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { ExpenseForm } from "@/components/expense-form";
 import { CategoryManager } from "@/components/category-manager";
+import { ExcelImport } from "@/components/excel-import";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -82,6 +83,7 @@ export default function Expenses() {
           <h2 className="text-3xl font-bold text-gray-900">Gestion des Dépenses</h2>
           <p className="text-gray-600 mt-2">Enregistrez vos dépenses quotidiennes</p>
         </div>
+        <ExcelImport />
       </div>
 
       <ExpenseForm />

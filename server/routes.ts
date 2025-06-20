@@ -1,5 +1,6 @@
-import type { Express } from "express";
+import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
+import * as XLSX from "xlsx";
 import { storage } from "./storage";
 import { insertExpenseSchema, insertBillSchema, insertIncomeSchema, insertExpenseCategorySchema } from "@shared/schema";
 
@@ -265,6 +266,130 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Catégorie supprimée avec succès" });
     } catch (error) {
       res.status(500).json({ message: "Erreur lors de la suppression" });
+    }
+  });
+
+  // Excel Import routes
+  app.post("/api/upload/expenses", async (req: Request, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "Aucun fichier fourni" });
+      }
+
+      const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const data = XLSX.utils.sheet_to_json(worksheet);
+
+      const importedExpenses = [];
+      const errors = [];
+
+      for (let i = 0; i < data.length; i++) {
+        const row = data[i] as any;
+        try {
+          const expenseData = {
+            date: row.date || row.Date || row.DATE,
+            amount: String(row.amount || row.montant || row.Montant || row.MONTANT || 0),
+            description: row.description || row.Description || row.DESCRIPTION || '',
+            category: row.category || row.categorie || row.Category || row.Categorie || 'autres',
+          };
+
+          // Validate date format
+          if (expenseData.date) {
+            const date = new Date(expenseData.date);
+            if (!isNaN(date.getTime())) {
+              expenseData.date = date.toISOString().split('T')[0];
+            } else {
+              throw new Error(`Date invalide: ${expenseData.date}`);
+            }
+          } else {
+            throw new Error('Date manquante');
+          }
+
+          const validated = insertExpenseSchema.parse(expenseData);
+          const expense = await storage.createExpense(validated);
+          importedExpenses.push(expense);
+        } catch (error) {
+          errors.push({ 
+            row: i + 1, 
+            data: row, 
+            error: error instanceof Error ? error.message : 'Erreur inconnue' 
+          });
+        }
+      }
+
+      res.json({
+        success: true,
+        imported: importedExpenses.length,
+        errors: errors.length,
+        details: { importedExpenses, errors }
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de l'importation du fichier Excel" });
+    }
+  });
+
+  app.post("/api/upload/bills", async (req: Request, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "Aucun fichier fourni" });
+      }
+
+      const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const data = XLSX.utils.sheet_to_json(worksheet);
+
+      const importedBills = [];
+      const errors = [];
+
+      for (let i = 0; i < data.length; i++) {
+        const row = data[i] as any;
+        try {
+          const billData = {
+            date: row.date || row.Date || row.DATE,
+            amount: String(row.amount || row.montant || row.Montant || row.MONTANT || 0),
+            description: row.description || row.Description || row.DESCRIPTION || '',
+            type: row.type || row.Type || row.TYPE || 'ponctuelle',
+          };
+
+          // Validate date format
+          if (billData.date) {
+            const date = new Date(billData.date);
+            if (!isNaN(date.getTime())) {
+              billData.date = date.toISOString().split('T')[0];
+            } else {
+              throw new Error(`Date invalide: ${billData.date}`);
+            }
+          } else {
+            throw new Error('Date manquante');
+          }
+
+          // Validate type
+          if (!['recurrente', 'ponctuelle'].includes(billData.type)) {
+            billData.type = 'ponctuelle';
+          }
+
+          const validated = insertBillSchema.parse(billData);
+          const bill = await storage.createBill(validated);
+          importedBills.push(bill);
+        } catch (error) {
+          errors.push({ 
+            row: i + 1, 
+            data: row, 
+            error: error instanceof Error ? error.message : 'Erreur inconnue' 
+          });
+        }
+      }
+
+      res.json({
+        success: true,
+        imported: importedBills.length,
+        errors: errors.length,
+        details: { importedBills, errors }
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de l'importation du fichier Excel" });
     }
   });
 

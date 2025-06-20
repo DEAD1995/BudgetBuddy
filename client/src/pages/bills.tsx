@@ -4,6 +4,7 @@ import { type Bill } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { BillForm } from "@/components/bill-form";
+import { ExcelImport } from "@/components/excel-import";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Edit, Trash2 } from "lucide-react";
@@ -75,6 +76,7 @@ export default function Bills() {
           <h2 className="text-3xl font-bold text-gray-900">Gestion des Factures</h2>
           <p className="text-gray-600 mt-2">Suivez vos factures récurrentes et ponctuelles</p>
         </div>
+        <ExcelImport />
       </div>
 
       {/* Bills Overview */}
