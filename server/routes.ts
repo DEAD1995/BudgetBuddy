@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertExpenseSchema, insertBillSchema, insertIncomeSchema } from "@shared/schema";
+import { insertExpenseSchema, insertBillSchema, insertIncomeSchema, insertExpenseCategorySchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Expenses routes
@@ -218,6 +218,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(breakdown);
     } catch (error) {
       res.status(500).json({ message: "Erreur lors de la récupération de la répartition par catégorie" });
+    }
+  });
+
+  // Expense Categories routes
+  app.get("/api/expense-categories", async (req, res) => {
+    try {
+      const categories = await storage.getExpenseCategories();
+      res.json(categories);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des catégories" });
+    }
+  });
+
+  app.post("/api/expense-categories", async (req, res) => {
+    try {
+      const validated = insertExpenseCategorySchema.parse(req.body);
+      const category = await storage.createExpenseCategory(validated);
+      res.json(category);
+    } catch (error) {
+      res.status(400).json({ message: "Données invalides pour la catégorie" });
+    }
+  });
+
+  app.put("/api/expense-categories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validated = insertExpenseCategorySchema.partial().parse(req.body);
+      const category = await storage.updateExpenseCategory(id, validated);
+      if (!category) {
+        return res.status(404).json({ message: "Catégorie non trouvée" });
+      }
+      res.json(category);
+    } catch (error) {
+      res.status(400).json({ message: "Données invalides pour la mise à jour" });
+    }
+  });
+
+  app.delete("/api/expense-categories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteExpenseCategory(id);
+      if (!success) {
+        return res.status(404).json({ message: "Catégorie non trouvée ou catégorie par défaut" });
+      }
+      res.json({ message: "Catégorie supprimée avec succès" });
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la suppression" });
     }
   });
 

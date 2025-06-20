@@ -1,4 +1,4 @@
-import { expenses, bills, income, type Expense, type Bill, type Income, type InsertExpense, type InsertBill, type InsertIncome, type Transaction, type MonthlyStats, type CategoryBreakdown } from "@shared/schema";
+import { expenses, bills, income, expenseCategories, type Expense, type Bill, type Income, type ExpenseCategory, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type Transaction, type MonthlyStats, type CategoryBreakdown } from "@shared/schema";
 
 export interface IStorage {
   // Expenses
@@ -27,23 +27,58 @@ export interface IStorage {
   getAllTransactions(): Promise<Transaction[]>;
   getTransactionsByMonth(year: number, month: number): Promise<Transaction[]>;
   getCategoryBreakdown(year: number, month: number): Promise<CategoryBreakdown[]>;
+
+  // Expense Categories
+  createExpenseCategory(category: InsertExpenseCategory): Promise<ExpenseCategory>;
+  getExpenseCategories(): Promise<ExpenseCategory[]>;
+  updateExpenseCategory(id: number, category: Partial<InsertExpenseCategory>): Promise<ExpenseCategory | undefined>;
+  deleteExpenseCategory(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private expenses: Map<number, Expense>;
   private bills: Map<number, Bill>;
   private income: Map<number, Income>;
+  private expenseCategories: Map<number, ExpenseCategory>;
   private currentExpenseId: number;
   private currentBillId: number;
   private currentIncomeId: number;
+  private currentCategoryId: number;
 
   constructor() {
     this.expenses = new Map();
     this.bills = new Map();
     this.income = new Map();
+    this.expenseCategories = new Map();
     this.currentExpenseId = 1;
     this.currentBillId = 1;
     this.currentIncomeId = 1;
+    this.currentCategoryId = 1;
+
+    // Initialize default categories
+    this.initializeDefaultCategories();
+  }
+
+  private initializeDefaultCategories() {
+    const defaultCategories = [
+      { name: "alimentation", isDefault: "true" },
+      { name: "transport", isDefault: "true" },
+      { name: "logement", isDefault: "true" },
+      { name: "loisirs", isDefault: "true" },
+      { name: "sante", isDefault: "true" },
+      { name: "vetements", isDefault: "true" },
+      { name: "autres", isDefault: "true" },
+    ];
+
+    defaultCategories.forEach(category => {
+      const id = this.currentCategoryId++;
+      const expenseCategory: ExpenseCategory = {
+        ...category,
+        id,
+        createdAt: new Date(),
+      };
+      this.expenseCategories.set(id, expenseCategory);
+    });
   }
 
   // Expenses
@@ -244,6 +279,41 @@ export class MemStorage implements IStorage {
       percentage: totalExpenses > 0 ? (amount / totalExpenses) * 100 : 0,
       color: colors[index % colors.length],
     })).sort((a, b) => b.amount - a.amount);
+  }
+
+  // Expense Categories
+  async createExpenseCategory(categoryData: InsertExpenseCategory): Promise<ExpenseCategory> {
+    const id = this.currentCategoryId++;
+    const category: ExpenseCategory = {
+      ...categoryData,
+      id,
+      createdAt: new Date(),
+    };
+    this.expenseCategories.set(id, category);
+    return category;
+  }
+
+  async getExpenseCategories(): Promise<ExpenseCategory[]> {
+    return Array.from(this.expenseCategories.values()).sort((a, b) => 
+      a.name.localeCompare(b.name)
+    );
+  }
+
+  async updateExpenseCategory(id: number, categoryData: Partial<InsertExpenseCategory>): Promise<ExpenseCategory | undefined> {
+    const category = this.expenseCategories.get(id);
+    if (!category) return undefined;
+    
+    const updatedCategory = { ...category, ...categoryData };
+    this.expenseCategories.set(id, updatedCategory);
+    return updatedCategory;
+  }
+
+  async deleteExpenseCategory(id: number): Promise<boolean> {
+    const category = this.expenseCategories.get(id);
+    if (!category || category.isDefault === "true") {
+      return false; // Cannot delete default categories
+    }
+    return this.expenseCategories.delete(id);
   }
 }
 

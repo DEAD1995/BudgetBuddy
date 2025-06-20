@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getCurrentMonth, formatCurrency, formatDate } from "@/lib/utils";
-import { type Expense } from "@shared/schema";
+import { type Expense, type ExpenseCategory } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { ExpenseForm } from "@/components/expense-form";
+import { CategoryManager } from "@/components/category-manager";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -16,22 +17,15 @@ import {
 } from "@/components/ui/select";
 import { Edit, Trash2, Download } from "lucide-react";
 
-const expenseCategories = [
-  { value: "all", label: "Toutes catégories" },
-  { value: "alimentation", label: "Alimentation" },
-  { value: "transport", label: "Transport" },
-  { value: "logement", label: "Logement" },
-  { value: "loisirs", label: "Loisirs" },
-  { value: "sante", label: "Santé" },
-  { value: "vetements", label: "Vêtements" },
-  { value: "autres", label: "Autres" },
-];
-
 export default function Expenses() {
   const { year, month } = getCurrentMonth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [categoryFilter, setCategoryFilter] = useState("all");
+
+  const { data: categories } = useQuery<ExpenseCategory[]>({
+    queryKey: ["/api/expense-categories"],
+  });
 
   const { data: expenses, isLoading } = useQuery<Expense[]>({
     queryKey: [`/api/expenses/${year}/${month}`],
@@ -92,6 +86,8 @@ export default function Expenses() {
 
       <ExpenseForm />
 
+      <CategoryManager />
+
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -102,9 +98,10 @@ export default function Expenses() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {expenseCategories.map((category) => (
-                    <SelectItem key={category.value} value={category.value}>
-                      {category.label}
+                  <SelectItem value="all">Toutes catégories</SelectItem>
+                  {categories?.map((category) => (
+                    <SelectItem key={category.id} value={category.name}>
+                      {category.name.charAt(0).toUpperCase() + category.name.slice(1)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -141,7 +138,7 @@ export default function Expenses() {
                       <td className="py-3 px-4 text-gray-900">{expense.description}</td>
                       <td className="py-3 px-4">
                         <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
-                          {expenseCategories.find(cat => cat.value === expense.category)?.label || expense.category}
+                          {expense.category.charAt(0).toUpperCase() + expense.category.slice(1)}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right font-medium text-destructive">

@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { insertExpenseSchema, type InsertExpense } from "@shared/schema";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { insertExpenseSchema, type InsertExpense, type ExpenseCategory } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getTodayDateString, getMaxDateString } from "@/lib/utils";
@@ -25,19 +25,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-const expenseCategories = [
-  { value: "alimentation", label: "Alimentation" },
-  { value: "transport", label: "Transport" },
-  { value: "logement", label: "Logement" },
-  { value: "loisirs", label: "Loisirs" },
-  { value: "sante", label: "Santé" },
-  { value: "vetements", label: "Vêtements" },
-  { value: "autres", label: "Autres" },
-];
-
 export function ExpenseForm() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const { data: categories } = useQuery<ExpenseCategory[]>({
+    queryKey: ["/api/expense-categories"],
+  });
 
   const form = useForm<InsertExpense>({
     resolver: zodResolver(insertExpenseSchema),
@@ -137,9 +131,9 @@ export function ExpenseForm() {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {expenseCategories.map((category) => (
-                      <SelectItem key={category.value} value={category.value}>
-                        {category.label}
+                    {categories?.map((category) => (
+                      <SelectItem key={category.id} value={category.name}>
+                        {category.name.charAt(0).toUpperCase() + category.name.slice(1)}
                       </SelectItem>
                     ))}
                   </SelectContent>
