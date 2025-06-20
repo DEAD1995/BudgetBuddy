@@ -17,7 +17,7 @@ import {
 import { Edit, Trash2, Download } from "lucide-react";
 
 const expenseCategories = [
-  { value: "", label: "Toutes catégories" },
+  { value: "all", label: "Toutes catégories" },
   { value: "alimentation", label: "Alimentation" },
   { value: "transport", label: "Transport" },
   { value: "logement", label: "Logement" },
@@ -31,7 +31,7 @@ export default function Expenses() {
   const { year, month } = getCurrentMonth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [categoryFilter, setCategoryFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
 
   const { data: expenses, isLoading } = useQuery<Expense[]>({
     queryKey: [`/api/expenses/${year}/${month}`],
@@ -60,7 +60,7 @@ export default function Expenses() {
   });
 
   const filteredExpenses = expenses?.filter(expense => 
-    !categoryFilter || expense.category === categoryFilter
+    categoryFilter === "all" || expense.category === categoryFilter
   ) || [];
 
   const handleDelete = (id: number) => {
@@ -118,7 +118,7 @@ export default function Expenses() {
         <CardContent>
           {filteredExpenses.length === 0 ? (
             <p className="text-gray-500 text-center py-8">
-              {categoryFilter ? "Aucune dépense dans cette catégorie" : "Aucune dépense ce mois-ci"}
+              {categoryFilter !== "all" ? "Aucune dépense dans cette catégorie" : "Aucune dépense ce mois-ci"}
             </p>
           ) : (
             <div className="overflow-x-auto">
