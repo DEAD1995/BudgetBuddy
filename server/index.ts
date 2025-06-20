@@ -12,8 +12,8 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || 
-        file.mimetype === 'application/vnd.ms-excel') {
+    // Accept files based on extension rather than mime type for better compatibility
+    if (file.originalname && (file.originalname.endsWith('.xlsx') || file.originalname.endsWith('.xls'))) {
       cb(null, true);
     } else {
       cb(new Error('Seuls les fichiers Excel (.xlsx, .xls) sont autorisés'));
