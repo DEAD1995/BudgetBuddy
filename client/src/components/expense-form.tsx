@@ -110,7 +110,7 @@ export function ExpenseForm() {
             name="amount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Montant (€)</FormLabel>
+                <FormLabel>Montant (FCFA)</FormLabel>
                 <FormControl>
                   <Input 
                     type="number" 

@@ -129,7 +129,7 @@ export function BillForm() {
             name="amount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Montant Payé (€)</FormLabel>
+                <FormLabel>Montant Payé (FCFA)</FormLabel>
                 <FormControl>
                   <Input 
                     type="number" 
