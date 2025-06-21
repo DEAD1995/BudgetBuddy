@@ -132,7 +132,7 @@ export function ExpenseForm() {
                   </FormControl>
                   <SelectContent>
                     {categories?.map((category) => (
-                      <SelectItem key={category.id} value={category.name}>
+                      <SelectItem key={`expense-form-${category.id}`} value={category.name}>
                         {category.name.charAt(0).toUpperCase() + category.name.slice(1)}
                       </SelectItem>
                     ))}

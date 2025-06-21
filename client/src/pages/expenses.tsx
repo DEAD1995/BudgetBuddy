@@ -102,7 +102,7 @@ export default function Expenses() {
                 <SelectContent>
                   <SelectItem value="all">Toutes catégories</SelectItem>
                   {categories?.map((category) => (
-                    <SelectItem key={category.id} value={category.name}>
+                    <SelectItem key={`expenses-filter-${category.id}`} value={category.name}>
                       {category.name.charAt(0).toUpperCase() + category.name.slice(1)}
                     </SelectItem>
                   ))}

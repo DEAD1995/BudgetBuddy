@@ -330,10 +330,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const expense = await storage.createExpense(validated);
           importedExpenses.push(expense);
         } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
           errors.push({ 
-            row: i + 1, 
-            data: row, 
-            error: error instanceof Error ? error.message : 'Erreur inconnue' 
+            row: i + 2, // +2 because Excel rows start at 1 and we have a header row
+            data: {
+              date: row.date || row.Date || row.DATE || 'Non spécifié',
+              amount: row.amount || row.montant || row.Montant || row.MONTANT || 'Non spécifié',
+              description: row.description || row.Description || row.DESCRIPTION || 'Non spécifié',
+              category: row.category || row.categorie || row.Category || row.Categorie || 'Non spécifié'
+            },
+            error: errorMessage
           });
         }
       }
@@ -414,10 +420,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const bill = await storage.createBill(validated);
           importedBills.push(bill);
         } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
           errors.push({ 
-            row: i + 1, 
-            data: row, 
-            error: error instanceof Error ? error.message : 'Erreur inconnue' 
+            row: i + 2, // +2 because Excel rows start at 1 and we have a header row
+            data: {
+              date: row.date || row.Date || row.DATE || 'Non spécifié',
+              amount: row.amount || row.montant || row.Montant || row.MONTANT || 'Non spécifié',
+              description: row.description || row.Description || row.DESCRIPTION || 'Non spécifié',
+              type: row.type || row.Type || row.TYPE || 'Non spécifié'
+            },
+            error: errorMessage
           });
         }
       }

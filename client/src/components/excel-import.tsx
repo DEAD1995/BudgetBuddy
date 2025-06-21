@@ -489,10 +489,16 @@ export function ExcelImport() {
               {importResult.details.errors.length > 0 && (
                 <div className="space-y-2">
                   <h4 className="font-medium text-red-600">Erreurs détaillées:</h4>
-                  <div className="max-h-32 overflow-y-auto bg-red-50 p-3 rounded">
+                  <div className="max-h-40 overflow-y-auto bg-red-50 p-3 rounded border">
                     {importResult.details.errors.map((error, index) => (
-                      <div key={index} className="text-sm text-red-700 mb-1">
-                        Ligne {error.row}: {error.error}
+                      <div key={index} className="text-sm text-red-700 mb-2 p-2 bg-white rounded border-l-4 border-red-400">
+                        <div className="font-medium">Ligne {error.row}:</div>
+                        <div className="text-red-600">{error.error}</div>
+                        {error.data && (
+                          <div className="text-xs text-gray-600 mt-1">
+                            Données: {JSON.stringify(error.data)}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
