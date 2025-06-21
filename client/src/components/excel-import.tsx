@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +22,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import { Upload, FileSpreadsheet, AlertCircle, CheckCircle } from "lucide-react";
+import { Upload, FileSpreadsheet, AlertCircle, CheckCircle, X, File } from "lucide-react";
 
 interface ImportResult {
   success: boolean;
@@ -39,6 +40,13 @@ export function ExcelImport() {
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   const [importResult, setImportResult] = useState<ImportResult | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<{expenses: File | null, bills: File | null}>({
+    expenses: null,
+    bills: null
+  });
+  const [dragOver, setDragOver] = useState<string | null>(null);
+  const expensesFileRef = useRef<HTMLInputElement>(null);
+  const billsFileRef = useRef<HTMLInputElement>(null);
 
   const importExpensesMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -105,17 +113,40 @@ export function ExcelImport() {
     },
   });
 
-  const handleFileUpload = (file: File, type: 'expenses' | 'bills') => {
-    if (!file) return;
-
+  const validateFile = (file: File): boolean => {
     if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
       toast({
         title: "Format de fichier invalide",
         description: "Veuillez sélectionner un fichier Excel (.xlsx ou .xls)",
         variant: "destructive",
       });
-      return;
+      return false;
     }
+    
+    if (file.size > 5 * 1024 * 1024) { // 5MB
+      toast({
+        title: "Fichier trop volumineux",
+        description: "La taille maximale autorisée est de 5MB",
+        variant: "destructive",
+      });
+      return false;
+    }
+    
+    return true;
+  };
+
+  const handleFileSelect = (file: File, type: 'expenses' | 'bills') => {
+    if (!validateFile(file)) return;
+    
+    setSelectedFiles(prev => ({
+      ...prev,
+      [type]: file
+    }));
+  };
+
+  const handleFileUpload = (type: 'expenses' | 'bills') => {
+    const file = selectedFiles[type];
+    if (!file) return;
 
     setImportResult(null);
     if (type === 'expenses') {
@@ -123,6 +154,33 @@ export function ExcelImport() {
     } else {
       importBillsMutation.mutate(file);
     }
+  };
+
+  const handleDragOver = (e: React.DragEvent, type: 'expenses' | 'bills') => {
+    e.preventDefault();
+    setDragOver(type);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(null);
+  };
+
+  const handleDrop = (e: React.DragEvent, type: 'expenses' | 'bills') => {
+    e.preventDefault();
+    setDragOver(null);
+    
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 0) {
+      handleFileSelect(files[0], type);
+    }
+  };
+
+  const removeFile = (type: 'expenses' | 'bills') => {
+    setSelectedFiles(prev => ({
+      ...prev,
+      [type]: null
+    }));
   };
 
   const downloadTemplate = (type: 'expenses' | 'bills') => {
@@ -145,10 +203,19 @@ export function ExcelImport() {
     URL.revokeObjectURL(url);
   };
 
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open) {
+      setImportResult(null);
+      setSelectedFiles({ expenses: null, bills: null });
+      setDragOver(null);
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="bg-success hover:bg-green-700 text-white">
+        <Button variant="outline" className="bg-green-600 hover:bg-green-700 text-white border-green-600">
           <Upload className="mr-2 h-4 w-4" />
           Importer Excel
         </Button>
@@ -185,27 +252,96 @@ export function ExcelImport() {
                     <li><strong>category</strong> - Catégorie (alimentation, transport, etc.)</li>
                   </ul>
                 </div>
-                <div className="flex space-x-2">
+                
+                <div className="space-y-4">
                   <Button
                     variant="outline"
                     onClick={() => downloadTemplate('expenses')}
+                    className="w-full"
                   >
-                    Télécharger un modèle
+                    <FileSpreadsheet className="mr-2 h-4 w-4" />
+                    Télécharger le modèle Excel
                   </Button>
-                  <div className="flex-1">
-                    <Input
+                  
+                  {/* Zone de drop */}
+                  <div
+                    className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                      dragOver === 'expenses' 
+                        ? 'border-blue-400 bg-blue-50' 
+                        : 'border-gray-300 hover:border-gray-400'
+                    }`}
+                    onDragOver={(e) => handleDragOver(e, 'expenses')}
+                    onDragLeave={handleDragLeave}
+                    onDrop={(e) => handleDrop(e, 'expenses')}
+                  >
+                    {selectedFiles.expenses ? (
+                      <div className="flex items-center justify-between p-3 bg-green-50 rounded border">
+                        <div className="flex items-center">
+                          <File className="h-5 w-5 text-green-600 mr-2" />
+                          <span className="text-sm font-medium">{selectedFiles.expenses.name}</span>
+                          <span className="text-xs text-gray-500 ml-2">
+                            ({(selectedFiles.expenses.size / 1024).toFixed(1)} KB)
+                          </span>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeFile('expenses')}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <Upload className="h-8 w-8 text-gray-400 mx-auto" />
+                        <p className="text-sm text-gray-600">
+                          Glissez votre fichier Excel ici ou cliquez pour sélectionner
+                        </p>
+                        <Button
+                          variant="outline"
+                          onClick={() => expensesFileRef.current?.click()}
+                        >
+                          Choisir un fichier
+                        </Button>
+                      </div>
+                    )}
+                    
+                    <input
+                      ref={expensesFileRef}
                       type="file"
                       accept=".xlsx,.xls"
+                      className="hidden"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
-                        if (file) handleFileUpload(file, 'expenses');
+                        if (file) handleFileSelect(file, 'expenses');
                       }}
                     />
                   </div>
+                  
+                  {selectedFiles.expenses && (
+                    <Button
+                      onClick={() => handleFileUpload('expenses')}
+                      disabled={importExpensesMutation.isPending}
+                      className="w-full bg-green-600 hover:bg-green-700"
+                    >
+                      {importExpensesMutation.isPending ? (
+                        <>Importation en cours...</>
+                      ) : (
+                        <>
+                          <Upload className="mr-2 h-4 w-4" />
+                          Importer les dépenses
+                        </>
+                      )}
+                    </Button>
+                  )}
+                  
+                  {importExpensesMutation.isPending && (
+                    <div className="space-y-2">
+                      <Progress value={50} className="w-full" />
+                      <p className="text-sm text-blue-600 text-center">Traitement du fichier...</p>
+                    </div>
+                  )}
                 </div>
-                {importExpensesMutation.isPending && (
-                  <p className="text-blue-600">Importation en cours...</p>
-                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -225,27 +361,96 @@ export function ExcelImport() {
                     <li><strong>type</strong> - Type: "recurrente" ou "ponctuelle"</li>
                   </ul>
                 </div>
-                <div className="flex space-x-2">
+                
+                <div className="space-y-4">
                   <Button
                     variant="outline"
                     onClick={() => downloadTemplate('bills')}
+                    className="w-full"
                   >
-                    Télécharger un modèle
+                    <FileSpreadsheet className="mr-2 h-4 w-4" />
+                    Télécharger le modèle Excel
                   </Button>
-                  <div className="flex-1">
-                    <Input
+                  
+                  {/* Zone de drop */}
+                  <div
+                    className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                      dragOver === 'bills' 
+                        ? 'border-blue-400 bg-blue-50' 
+                        : 'border-gray-300 hover:border-gray-400'
+                    }`}
+                    onDragOver={(e) => handleDragOver(e, 'bills')}
+                    onDragLeave={handleDragLeave}
+                    onDrop={(e) => handleDrop(e, 'bills')}
+                  >
+                    {selectedFiles.bills ? (
+                      <div className="flex items-center justify-between p-3 bg-green-50 rounded border">
+                        <div className="flex items-center">
+                          <File className="h-5 w-5 text-green-600 mr-2" />
+                          <span className="text-sm font-medium">{selectedFiles.bills.name}</span>
+                          <span className="text-xs text-gray-500 ml-2">
+                            ({(selectedFiles.bills.size / 1024).toFixed(1)} KB)
+                          </span>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeFile('bills')}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <Upload className="h-8 w-8 text-gray-400 mx-auto" />
+                        <p className="text-sm text-gray-600">
+                          Glissez votre fichier Excel ici ou cliquez pour sélectionner
+                        </p>
+                        <Button
+                          variant="outline"
+                          onClick={() => billsFileRef.current?.click()}
+                        >
+                          Choisir un fichier
+                        </Button>
+                      </div>
+                    )}
+                    
+                    <input
+                      ref={billsFileRef}
                       type="file"
                       accept=".xlsx,.xls"
+                      className="hidden"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
-                        if (file) handleFileUpload(file, 'bills');
+                        if (file) handleFileSelect(file, 'bills');
                       }}
                     />
                   </div>
+                  
+                  {selectedFiles.bills && (
+                    <Button
+                      onClick={() => handleFileUpload('bills')}
+                      disabled={importBillsMutation.isPending}
+                      className="w-full bg-green-600 hover:bg-green-700"
+                    >
+                      {importBillsMutation.isPending ? (
+                        <>Importation en cours...</>
+                      ) : (
+                        <>
+                          <Upload className="mr-2 h-4 w-4" />
+                          Importer les factures
+                        </>
+                      )}
+                    </Button>
+                  )}
+                  
+                  {importBillsMutation.isPending && (
+                    <div className="space-y-2">
+                      <Progress value={50} className="w-full" />
+                      <p className="text-sm text-blue-600 text-center">Traitement du fichier...</p>
+                    </div>
+                  )}
                 </div>
-                {importBillsMutation.isPending && (
-                  <p className="text-blue-600">Importation en cours...</p>
-                )}
               </CardContent>
             </Card>
           </TabsContent>
