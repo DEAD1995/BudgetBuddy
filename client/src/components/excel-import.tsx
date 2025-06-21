@@ -187,9 +187,9 @@ export function ExcelImport() {
     let csvContent = '';
     
     if (type === 'expenses') {
-      csvContent = 'date,amount,description,category\n2025-06-20,5000,Achat alimentaire,alimentation\n2025-06-19,15000,,transport\n2025-06-18,8000,Cinéma,loisirs';
+      csvContent = 'date,amount,description,category\n20-06-2025,5000,Achat alimentaire,alimentation\n19/06/2025,15000,,transport\n2025-06-18,8000,Cinéma,loisirs';
     } else {
-      csvContent = 'date,amount,description,type\n2025-06-20,25000,Facture électricité,recurrente\n2025-06-19,8000,,ponctuelle\n2025-06-18,15000,Internet,recurrente';
+      csvContent = 'date,amount,description,type\n20-06-2025,25000,Facture électricité,recurrente\n19/06/2025,8000,,ponctuelle\n2025-06-18,15000,Internet,recurrente';
     }
 
     const blob = new Blob([csvContent], { type: 'text/csv' });
@@ -246,7 +246,7 @@ export function ExcelImport() {
                 <div className="bg-gray-50 p-4 rounded-lg">
                   <p className="text-sm text-gray-600 mb-2">Colonnes requises:</p>
                   <ul className="text-sm space-y-1">
-                    <li><strong>date</strong> - Format: YYYY-MM-DD (ex: 2025-06-20) <span className="text-red-500">*</span></li>
+                    <li><strong>date</strong> - Format: DD-MM-YYYY ou YYYY-MM-DD (ex: 20-06-2025 ou 2025-06-20) <span className="text-red-500">*</span></li>
                     <li><strong>amount</strong> - Montant en FCFA (ex: 5000) <span className="text-red-500">*</span></li>
                     <li><strong>description</strong> - Description de la dépense <span className="text-gray-500">(optionnel)</span></li>
                     <li><strong>category</strong> - Catégorie (alimentation, transport, etc.) <span className="text-gray-500">(optionnel)</span></li>
@@ -358,7 +358,7 @@ export function ExcelImport() {
                 <div className="bg-gray-50 p-4 rounded-lg">
                   <p className="text-sm text-gray-600 mb-2">Colonnes requises:</p>
                   <ul className="text-sm space-y-1">
-                    <li><strong>date</strong> - Format: YYYY-MM-DD (ex: 2025-06-20) <span className="text-red-500">*</span></li>
+                    <li><strong>date</strong> - Format: DD-MM-YYYY ou YYYY-MM-DD (ex: 20-06-2025 ou 2025-06-20) <span className="text-red-500">*</span></li>
                     <li><strong>amount</strong> - Montant en FCFA (ex: 25000) <span className="text-red-500">*</span></li>
                     <li><strong>description</strong> - Description de la facture <span className="text-gray-500">(optionnel)</span></li>
                     <li><strong>type</strong> - Type: "recurrente" ou "ponctuelle" <span className="text-gray-500">(optionnel)</span></li>

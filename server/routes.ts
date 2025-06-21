@@ -294,9 +294,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
             category: row.category || row.categorie || row.Category || row.Categorie || 'autres',
           };
 
-          // Validate date format
+          // Validate and parse date format (supports DD-MM-YYYY and YYYY-MM-DD)
           if (expenseData.date) {
-            const date = new Date(expenseData.date);
+            let date;
+            const dateStr = String(expenseData.date).trim();
+            
+            // Check if it's DD-MM-YYYY or DD/MM/YYYY format
+            const ddmmyyyy = dateStr.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+            if (ddmmyyyy) {
+              const day = parseInt(ddmmyyyy[1], 10);
+              const month = parseInt(ddmmyyyy[2], 10);
+              const year = parseInt(ddmmyyyy[3], 10);
+              
+              // Validate reasonable date ranges
+              if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && year <= 2100) {
+                date = new Date(year, month - 1, day); // JavaScript months are 0-indexed
+              } else {
+                throw new Error(`Date invalide: ${expenseData.date}`);
+              }
+            } else {
+              // Try default parsing (YYYY-MM-DD, etc.)
+              date = new Date(expenseData.date);
+            }
+            
             if (!isNaN(date.getTime())) {
               expenseData.date = date.toISOString().split('T')[0];
             } else {
@@ -353,9 +373,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
             type: row.type || row.Type || row.TYPE || 'ponctuelle',
           };
 
-          // Validate date format
+          // Validate and parse date format (supports DD-MM-YYYY and YYYY-MM-DD)
           if (billData.date) {
-            const date = new Date(billData.date);
+            let date;
+            const dateStr = String(billData.date).trim();
+            
+            // Check if it's DD-MM-YYYY or DD/MM/YYYY format
+            const ddmmyyyy = dateStr.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+            if (ddmmyyyy) {
+              const day = parseInt(ddmmyyyy[1], 10);
+              const month = parseInt(ddmmyyyy[2], 10);
+              const year = parseInt(ddmmyyyy[3], 10);
+              
+              // Validate reasonable date ranges
+              if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && year <= 2100) {
+                date = new Date(year, month - 1, day); // JavaScript months are 0-indexed
+              } else {
+                throw new Error(`Date invalide: ${billData.date}`);
+              }
+            } else {
+              // Try default parsing (YYYY-MM-DD, etc.)
+              date = new Date(billData.date);
+            }
+            
             if (!isNaN(date.getTime())) {
               billData.date = date.toISOString().split('T')[0];
             } else {
