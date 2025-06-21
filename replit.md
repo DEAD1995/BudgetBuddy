@@ -117,6 +117,7 @@ Six main application views:
 
 ## Changelog
 
+- June 21, 2025. Enhanced Excel import with drag-and-drop interface and made description column optional
 - June 20, 2025. Added custom expense categories management and Excel import functionality
 - June 19, 2025. Initial setup
 

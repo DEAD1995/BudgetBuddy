@@ -290,7 +290,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const expenseData = {
             date: row.date || row.Date || row.DATE,
             amount: String(row.amount || row.montant || row.Montant || row.MONTANT || 0),
-            description: row.description || row.Description || row.DESCRIPTION || '',
+            description: row.description || row.Description || row.DESCRIPTION || 'Dépense importée',
             category: row.category || row.categorie || row.Category || row.Categorie || 'autres',
           };
 
@@ -349,7 +349,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const billData = {
             date: row.date || row.Date || row.DATE,
             amount: String(row.amount || row.montant || row.Montant || row.MONTANT || 0),
-            description: row.description || row.Description || row.DESCRIPTION || '',
+            description: row.description || row.Description || row.DESCRIPTION || 'Facture importée',
             type: row.type || row.Type || row.TYPE || 'ponctuelle',
           };
 
