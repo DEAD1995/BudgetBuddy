@@ -1,5 +1,6 @@
 import { pgTable, text, serial, decimal, date, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
+import { relations } from "drizzle-orm";
 import { z } from "zod";
 
 export const expenses = pgTable("expenses", {
@@ -55,6 +56,18 @@ export const insertExpenseCategorySchema = createInsertSchema(expenseCategories)
   id: true,
   createdAt: true,
 });
+
+// Relations
+export const expensesRelations = relations(expenses, ({ one }) => ({
+  category: one(expenseCategories, {
+    fields: [expenses.category],
+    references: [expenseCategories.name],
+  }),
+}));
+
+export const expenseCategoriesRelations = relations(expenseCategories, ({ many }) => ({
+  expenses: many(expenses),
+}));
 
 export type Expense = typeof expenses.$inferSelect;
 export type InsertExpense = z.infer<typeof insertExpenseSchema>;
