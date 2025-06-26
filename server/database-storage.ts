@@ -37,30 +37,51 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  private initialized = false;
+
+  private async ensureInitialized() {
+    if (!this.initialized) {
+      try {
+        await this.initializeDefaultCategories();
+        this.initialized = true;
+      } catch (error) {
+        console.error('Failed to initialize database:', error);
+        throw error;
+      }
+    }
+  }
+
   private async initializeDefaultCategories() {
-    const existingCategories = await db.select().from(expenseCategories);
-    if (existingCategories.length === 0) {
-      const defaultCategories = [
-        { name: "alimentation", isDefault: "true" },
-        { name: "transport", isDefault: "true" },
-        { name: "logement", isDefault: "true" },
-        { name: "santé", isDefault: "true" },
-        { name: "loisirs", isDefault: "true" },
-        { name: "shopping", isDefault: "true" },
-        { name: "éducation", isDefault: "true" },
-        { name: "autres", isDefault: "true" }
-      ];
-      
-      await db.insert(expenseCategories).values(defaultCategories);
+    try {
+      const existingCategories = await db.select().from(expenseCategories);
+      if (existingCategories.length === 0) {
+        const defaultCategories = [
+          { name: "alimentation", isDefault: "true" },
+          { name: "transport", isDefault: "true" },
+          { name: "logement", isDefault: "true" },
+          { name: "santé", isDefault: "true" },
+          { name: "loisirs", isDefault: "true" },
+          { name: "shopping", isDefault: "true" },
+          { name: "éducation", isDefault: "true" },
+          { name: "autres", isDefault: "true" }
+        ];
+        
+        await db.insert(expenseCategories).values(defaultCategories);
+      }
+    } catch (error) {
+      console.error('Error initializing default categories:', error);
+      // Don't throw here - allow the app to continue even if categories can't be initialized
     }
   }
 
   async createExpense(expenseData: InsertExpense): Promise<Expense> {
+    await this.ensureInitialized();
     const [expense] = await db.insert(expenses).values(expenseData).returning();
     return expense;
   }
 
   async getExpenses(): Promise<Expense[]> {
+    await this.ensureInitialized();
     return await db.select().from(expenses).orderBy(sql`${expenses.date} DESC`);
   }
 
