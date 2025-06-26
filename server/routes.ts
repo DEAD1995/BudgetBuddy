@@ -287,10 +287,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (let i = 0; i < data.length; i++) {
         const row = data[i] as any;
         try {
-          // Debug: log the first few rows to see column names
-          if (i < 3) {
-            console.log(`Row ${i + 1} data:`, JSON.stringify(row, null, 2));
-          }
+
           
           // Process amount more carefully - check all possible column names
           let rawAmount = null;
@@ -306,7 +303,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // If we found potential amount columns, use the first one
           if (amountKeys.length > 0) {
             rawAmount = row[amountKeys[0]];
-            console.log(`Using amount column: ${amountKeys[0]} with value: ${rawAmount}`);
           } else {
             // Fallback to specific column names
             rawAmount = row.amount || row.montant || row.Montant || row.MONTANT || row.Amount || row.prix || row.Prix || row.cout || row.Cout;
@@ -331,12 +327,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const numericAmount = parseFloat(amountStr);
             if (!isNaN(numericAmount) && numericAmount >= 0) {
               processedAmount = numericAmount.toFixed(2);
-              console.log(`Processed amount: ${rawAmount} -> ${processedAmount}`);
             } else {
               throw new Error(`Montant invalide: ${rawAmount}`);
             }
           } else {
-            console.log(`No amount found in row ${i + 1}. Available keys:`, Object.keys(row));
             throw new Error('Montant manquant ou invalide');
           }
 
@@ -350,7 +344,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           if (dateKeys.length > 0) {
             rawDate = row[dateKeys[0]];
-            console.log(`Using date column: ${dateKeys[0]} with value: ${rawDate}`);
           } else {
             rawDate = row.date || row.Date || row.DATE;
           }
@@ -366,7 +359,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (expenseData.date) {
             let date;
             const dateStr = String(expenseData.date).trim();
-            console.log(`Processing date: ${dateStr}`);
             
             // Check if it's DD-MM-YYYY or DD/MM/YYYY format
             const ddmmyyyy = dateStr.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
@@ -378,13 +370,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // Validate reasonable date ranges
               if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && year <= 2100) {
                 date = new Date(year, month - 1, day); // JavaScript months are 0-indexed
-                console.log(`Parsed DD-MM-YYYY date: ${day}/${month}/${year} -> ${date}`);
               } else {
                 throw new Error(`Date invalide: ${expenseData.date}`);
               }
             } else {
               // Try parsing French format dates (e.g., "23 janv. 2025")
-              const frenchMonths = {
+              const frenchMonths: Record<string, string> = {
                 'janv.': '01', 'févr.': '02', 'mars': '03', 'avr.': '04',
                 'mai': '05', 'juin': '06', 'juil.': '07', 'août': '08',
                 'sept.': '09', 'oct.': '10', 'nov.': '11', 'déc.': '12'
@@ -399,25 +390,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 
                 if (month && day >= 1 && day <= 31 && year >= 1900 && year <= 2100) {
                   date = new Date(year, parseInt(month) - 1, day);
-                  console.log(`Parsed French date: ${day} ${monthName} ${year} -> ${date}`);
                 }
               }
               
               if (!date || isNaN(date.getTime())) {
                 // Try default parsing (YYYY-MM-DD, etc.)
                 date = new Date(expenseData.date);
-                console.log(`Parsed default date: ${expenseData.date} -> ${date}`);
               }
             }
             
             if (!isNaN(date.getTime())) {
               expenseData.date = date.toISOString().split('T')[0];
-              console.log(`Final date: ${expenseData.date}`);
             } else {
               throw new Error(`Date invalide: ${expenseData.date}`);
             }
           } else {
-            console.log(`No date found in row ${i + 1}. Available keys:`, Object.keys(row));
             throw new Error('Date manquante');
           }
 
