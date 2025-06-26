@@ -7,7 +7,7 @@ export const expenses = pgTable("expenses", {
   id: serial("id").primaryKey(),
   date: date("date").notNull(),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
-  description: text("description").notNull(),
+  description: text("description"),
   category: text("category").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -82,7 +82,7 @@ export type Transaction = {
   id: number;
   date: string;
   amount: string;
-  description: string;
+  description: string | null;
   category: string;
   type: 'expense' | 'bill' | 'income';
   createdAt: Date;

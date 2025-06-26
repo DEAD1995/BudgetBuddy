@@ -285,7 +285,7 @@ function EditExpenseForm({
   isLoading: boolean;
 }) {
   const [formData, setFormData] = useState({
-    description: expense.description,
+    description: expense.description === "Dépense importée" ? "" : expense.description,
     amount: expense.amount,
     category: expense.category,
     date: expense.date
@@ -302,9 +302,9 @@ function EditExpenseForm({
         <Label htmlFor="edit-description">Description</Label>
         <Input
           id="edit-description"
-          value={formData.description}
+          value={formData.description || ""}
           onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-          required
+          placeholder="Description (optionnel)"
         />
       </div>
 

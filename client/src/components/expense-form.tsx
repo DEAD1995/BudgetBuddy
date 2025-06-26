@@ -159,11 +159,15 @@ export function ExpenseForm() {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>Description (optionnel)</FormLabel>
                   <FormControl>
                     <Input 
-                      placeholder="Description détaillée de la dépense..."
-                      {...field} 
+                      placeholder="Description de la dépense (optionnel)..."
+                      name={field.name}
+                      ref={field.ref}
+                      onBlur={field.onBlur}
+                      onChange={field.onChange}
+                      value={field.value || ""}
                     />
                   </FormControl>
                   <FormMessage />
