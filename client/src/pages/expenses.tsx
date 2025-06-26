@@ -19,17 +19,19 @@ import {
 import { Edit, Trash2, Download } from "lucide-react";
 
 export default function Expenses() {
-  const { year, month } = getCurrentMonth();
+  const { year: currentYear, month: currentMonth } = getCurrentMonth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
 
   const { data: categories } = useQuery<ExpenseCategory[]>({
     queryKey: ["/api/expense-categories"],
   });
 
   const { data: expenses, isLoading } = useQuery<Expense[]>({
-    queryKey: [`/api/expenses/${year}/${month}`],
+    queryKey: [`/api/expenses/${selectedYear}/${selectedMonth}`],
   });
 
   const deleteExpenseMutation = useMutation({
@@ -93,8 +95,39 @@ export default function Expenses() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle>Dépenses du Mois</CardTitle>
+            <CardTitle>Dépenses de {selectedMonth}/{selectedYear}</CardTitle>
             <div className="flex items-center space-x-4">
+              <Select value={String(selectedYear)} onValueChange={(value) => setSelectedYear(Number(value))}>
+                <SelectTrigger className="w-24">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="2024">2024</SelectItem>
+                  <SelectItem value="2025">2025</SelectItem>
+                  <SelectItem value="2026">2026</SelectItem>
+                </SelectContent>
+              </Select>
+              
+              <Select value={String(selectedMonth)} onValueChange={(value) => setSelectedMonth(Number(value))}>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">Janvier</SelectItem>
+                  <SelectItem value="2">Février</SelectItem>
+                  <SelectItem value="3">Mars</SelectItem>
+                  <SelectItem value="4">Avril</SelectItem>
+                  <SelectItem value="5">Mai</SelectItem>
+                  <SelectItem value="6">Juin</SelectItem>
+                  <SelectItem value="7">Juillet</SelectItem>
+                  <SelectItem value="8">Août</SelectItem>
+                  <SelectItem value="9">Septembre</SelectItem>
+                  <SelectItem value="10">Octobre</SelectItem>
+                  <SelectItem value="11">Novembre</SelectItem>
+                  <SelectItem value="12">Décembre</SelectItem>
+                </SelectContent>
+              </Select>
+              
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
                 <SelectTrigger className="w-48">
                   <SelectValue />
