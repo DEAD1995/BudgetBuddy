@@ -287,9 +287,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (let i = 0; i < data.length; i++) {
         const row = data[i] as any;
         try {
+          // Process amount more carefully
+          let rawAmount = row.amount || row.montant || row.Montant || row.MONTANT || row.Amount || row.prix || row.Prix || row.cout || row.Cout;
+          let processedAmount = '0';
+          
+          if (rawAmount !== undefined && rawAmount !== null && rawAmount !== '') {
+            // Convert to string and clean up common formatting
+            let amountStr = String(rawAmount).trim();
+            
+            // Remove common currency symbols and spaces
+            amountStr = amountStr.replace(/[€$£¥₹\s]/g, '');
+            
+            // Replace comma with dot for decimal separator (French format: 12,50 -> 12.50)
+            amountStr = amountStr.replace(',', '.');
+            
+            // Remove any remaining non-numeric characters except dots and minus
+            amountStr = amountStr.replace(/[^0-9.-]/g, '');
+            
+            // Parse as float and convert back to string
+            const numericAmount = parseFloat(amountStr);
+            if (!isNaN(numericAmount) && numericAmount >= 0) {
+              processedAmount = numericAmount.toFixed(2);
+            } else {
+              throw new Error(`Montant invalide: ${rawAmount}`);
+            }
+          } else {
+            throw new Error('Montant manquant ou invalide');
+          }
+
           const expenseData = {
             date: row.date || row.Date || row.DATE,
-            amount: String(row.amount || row.montant || row.Montant || row.MONTANT || 0),
+            amount: processedAmount,
             description: row.description || row.Description || row.DESCRIPTION || 'Dépense importée',
             category: row.category || row.categorie || row.Category || row.Categorie || 'autres',
           };
@@ -372,9 +400,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (let i = 0; i < data.length; i++) {
         const row = data[i] as any;
         try {
+          // Process amount more carefully (same logic as expenses)
+          let rawAmount = row.amount || row.montant || row.Montant || row.MONTANT || row.Amount || row.prix || row.Prix || row.cout || row.Cout;
+          let processedAmount = '0';
+          
+          if (rawAmount !== undefined && rawAmount !== null && rawAmount !== '') {
+            // Convert to string and clean up common formatting
+            let amountStr = String(rawAmount).trim();
+            
+            // Remove common currency symbols and spaces
+            amountStr = amountStr.replace(/[€$£¥₹\s]/g, '');
+            
+            // Replace comma with dot for decimal separator (French format: 12,50 -> 12.50)
+            amountStr = amountStr.replace(',', '.');
+            
+            // Remove any remaining non-numeric characters except dots and minus
+            amountStr = amountStr.replace(/[^0-9.-]/g, '');
+            
+            // Parse as float and convert back to string
+            const numericAmount = parseFloat(amountStr);
+            if (!isNaN(numericAmount) && numericAmount >= 0) {
+              processedAmount = numericAmount.toFixed(2);
+            } else {
+              throw new Error(`Montant invalide: ${rawAmount}`);
+            }
+          } else {
+            throw new Error('Montant manquant ou invalide');
+          }
+
           const billData = {
             date: row.date || row.Date || row.DATE,
-            amount: String(row.amount || row.montant || row.Montant || row.MONTANT || 0),
+            amount: processedAmount,
             description: row.description || row.Description || row.DESCRIPTION || 'Facture importée',
             type: row.type || row.Type || row.TYPE || 'ponctuelle',
           };
