@@ -9,6 +9,9 @@ import { CategoryManager } from "@/components/category-manager";
 import { ExcelImport } from "@/components/excel-import";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { 
   Select,
   SelectContent,
@@ -25,6 +28,7 @@ export default function Expenses() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
   const { data: categories } = useQuery<ExpenseCategory[]>({
     queryKey: ["/api/expense-categories"],
@@ -39,7 +43,7 @@ export default function Expenses() {
       await apiRequest("DELETE", `/api/expenses/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/expenses"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/expenses/${selectedYear}/${selectedMonth}`] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
       toast({
@@ -56,6 +60,29 @@ export default function Expenses() {
     },
   });
 
+  const updateExpenseMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<Expense> }) => {
+      return await apiRequest("PUT", `/api/expenses/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/expenses/${selectedYear}/${selectedMonth}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
+      setEditingExpense(null);
+      toast({
+        title: "Dépense modifiée",
+        description: "La dépense a été modifiée avec succès.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Impossible de modifier la dépense.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const filteredExpenses = expenses?.filter(expense => 
     categoryFilter === "all" || expense.category === categoryFilter
   ) || [];
@@ -63,6 +90,19 @@ export default function Expenses() {
   const handleDelete = (id: number) => {
     if (confirm("Êtes-vous sûr de vouloir supprimer cette dépense ?")) {
       deleteExpenseMutation.mutate(id);
+    }
+  };
+
+  const handleEdit = (expense: Expense) => {
+    setEditingExpense(expense);
+  };
+
+  const handleUpdate = (updatedData: Partial<Expense>) => {
+    if (editingExpense) {
+      updateExpenseMutation.mutate({
+        id: editingExpense.id,
+        data: updatedData
+      });
     }
   };
 
@@ -185,6 +225,7 @@ export default function Expenses() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-gray-500 hover:text-primary"
+                            onClick={() => handleEdit(expense)}
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
@@ -207,6 +248,113 @@ export default function Expenses() {
           )}
         </CardContent>
       </Card>
+
+      {/* Dialog de modification */}
+      <Dialog open={editingExpense !== null} onOpenChange={(open) => !open && setEditingExpense(null)}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Modifier la dépense</DialogTitle>
+          </DialogHeader>
+          {editingExpense && (
+            <EditExpenseForm
+              expense={editingExpense}
+              categories={categories || []}
+              onSave={handleUpdate}
+              onCancel={() => setEditingExpense(null)}
+              isLoading={updateExpenseMutation.isPending}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+// Composant de formulaire de modification
+function EditExpenseForm({ 
+  expense, 
+  categories, 
+  onSave, 
+  onCancel, 
+  isLoading 
+}: {
+  expense: Expense;
+  categories: ExpenseCategory[];
+  onSave: (data: Partial<Expense>) => void;
+  onCancel: () => void;
+  isLoading: boolean;
+}) {
+  const [formData, setFormData] = useState({
+    description: expense.description,
+    amount: expense.amount,
+    category: expense.category,
+    date: expense.date
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="edit-description">Description</Label>
+        <Input
+          id="edit-description"
+          value={formData.description}
+          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+          required
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="edit-amount">Montant</Label>
+        <Input
+          id="edit-amount"
+          type="number"
+          step="0.01"
+          value={formData.amount}
+          onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+          required
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="edit-category">Catégorie</Label>
+        <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {categories.map((category) => (
+              <SelectItem key={category.id} value={category.name}>
+                {category.name.charAt(0).toUpperCase() + category.name.slice(1)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="edit-date">Date</Label>
+        <Input
+          id="edit-date"
+          type="date"
+          value={formData.date}
+          onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+          required
+        />
+      </div>
+
+      <div className="flex justify-end space-x-2">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Annuler
+        </Button>
+        <Button type="submit" disabled={isLoading}>
+          {isLoading ? "Modification..." : "Modifier"}
+        </Button>
+      </div>
+    </form>
   );
 }
