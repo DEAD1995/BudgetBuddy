@@ -383,9 +383,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 throw new Error(`Date invalide: ${expenseData.date}`);
               }
             } else {
-              // Try default parsing (YYYY-MM-DD, etc.)
-              date = new Date(expenseData.date);
-              console.log(`Parsed default date: ${expenseData.date} -> ${date}`);
+              // Try parsing French format dates (e.g., "23 janv. 2025")
+              const frenchMonths = {
+                'janv.': '01', 'févr.': '02', 'mars': '03', 'avr.': '04',
+                'mai': '05', 'juin': '06', 'juil.': '07', 'août': '08',
+                'sept.': '09', 'oct.': '10', 'nov.': '11', 'déc.': '12'
+              };
+              
+              const frenchDateMatch = dateStr.match(/^(\d{1,2})\s+(\w+\.?)\s+(\d{4})$/);
+              if (frenchDateMatch) {
+                const day = parseInt(frenchDateMatch[1], 10);
+                const monthName = frenchDateMatch[2];
+                const year = parseInt(frenchDateMatch[3], 10);
+                const month = frenchMonths[monthName];
+                
+                if (month && day >= 1 && day <= 31 && year >= 1900 && year <= 2100) {
+                  date = new Date(year, parseInt(month) - 1, day);
+                  console.log(`Parsed French date: ${day} ${monthName} ${year} -> ${date}`);
+                }
+              }
+              
+              if (!date || isNaN(date.getTime())) {
+                // Try default parsing (YYYY-MM-DD, etc.)
+                date = new Date(expenseData.date);
+                console.log(`Parsed default date: ${expenseData.date} -> ${date}`);
+              }
             }
             
             if (!isNaN(date.getTime())) {
