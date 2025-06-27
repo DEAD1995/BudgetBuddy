@@ -24,7 +24,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-export function IncomeForm() {
+interface IncomeFormProps {
+  onSuccess?: () => void;
+}
+
+export function IncomeForm({ onSuccess }: IncomeFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -61,6 +65,7 @@ export function IncomeForm() {
         title: "Revenu ajouté",
         description: "Le revenu a été enregistré avec succès.",
       });
+      onSuccess?.();
     },
     onError: () => {
       toast({

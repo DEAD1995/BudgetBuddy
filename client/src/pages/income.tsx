@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getCurrentMonth, formatCurrency, formatDate } from "@/lib/utils";
 import { type Income } from "@shared/schema";
@@ -7,7 +8,7 @@ import { IncomeForm } from "@/components/income-form";
 import { IncomeTypeManager } from "@/components/income-type-manager";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, Plus, X } from "lucide-react";
 
 const incomeTypeLabels: Record<string, string> = {
   salaire: "Salaire",
@@ -21,6 +22,7 @@ export default function Income() {
   const { year, month } = getCurrentMonth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [showIncomeForm, setShowIncomeForm] = useState(false);
 
   const { data: income, isLoading } = useQuery<Income[]>({
     queryKey: [`/api/income/${year}/${month}`],
@@ -73,9 +75,29 @@ export default function Income() {
           <h2 className="text-3xl font-bold text-gray-900">Gestion des Revenus</h2>
           <p className="text-gray-600 mt-2">Enregistrez vos revenus reçus</p>
         </div>
+        <Button 
+          onClick={() => setShowIncomeForm(!showIncomeForm)}
+          className="bg-success hover:bg-green-700 text-white"
+        >
+          {showIncomeForm ? (
+            <>
+              <X className="h-4 w-4 mr-2" />
+              Fermer
+            </>
+          ) : (
+            <>
+              <Plus className="h-4 w-4 mr-2" />
+              Ajouter un Revenu
+            </>
+          )}
+        </Button>
       </div>
 
-      <IncomeForm />
+      {showIncomeForm && (
+        <div className="mb-8">
+          <IncomeForm onSuccess={() => setShowIncomeForm(false)} />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <IncomeTypeManager />
