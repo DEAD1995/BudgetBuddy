@@ -37,7 +37,7 @@ export function IncomeForm() {
     defaultValues: {
       date: getTodayDateString(),
       amount: "",
-      description: "",
+      description: undefined,
       type: "",
     },
   });
@@ -54,7 +54,7 @@ export function IncomeForm() {
       form.reset({
         date: getTodayDateString(),
         amount: "",
-        description: "",
+        description: undefined,
         type: "",
       });
       toast({
@@ -122,7 +122,7 @@ export function IncomeForm() {
             name="description"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Description</FormLabel>
+                <FormLabel>Description (optionnel)</FormLabel>
                 <FormControl>
                   <Input 
                     placeholder="Description du revenu..."
