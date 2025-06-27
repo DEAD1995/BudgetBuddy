@@ -93,10 +93,6 @@ export default function Income() {
 
       <IncomeForm />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <IncomeTypeManager />
-      </div>
-
       <Card>
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -213,6 +209,10 @@ export default function Income() {
           )}
         </CardContent>
       </Card>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <IncomeTypeManager />
+      </div>
     </div>
   );
 }
