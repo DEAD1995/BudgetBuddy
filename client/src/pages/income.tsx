@@ -94,7 +94,6 @@ export default function Income() {
                 <thead>
                   <tr className="border-b border-gray-200">
                     <th className="text-left py-3 px-4 font-medium text-gray-600">Date</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-600">Description</th>
                     <th className="text-left py-3 px-4 font-medium text-gray-600">Type</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-600">Montant</th>
                     <th className="text-center py-3 px-4 font-medium text-gray-600">Actions</th>
@@ -106,7 +105,6 @@ export default function Income() {
                       <td className="py-3 px-4 text-gray-700">
                         {formatDate(incomeItem.date)}
                       </td>
-                      <td className="py-3 px-4 text-gray-900">{incomeItem.description}</td>
                       <td className="py-3 px-4">
                         <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
                           {incomeTypeLabels[incomeItem.type] || incomeItem.type}
