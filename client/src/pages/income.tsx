@@ -5,11 +5,11 @@ import { type Income } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { IncomeForm } from "@/components/income-form";
-import { IncomeTypeManager } from "@/components/income-type-manager";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Edit, Trash2, Calendar } from "lucide-react";
+import { Edit, Trash2, Calendar, Settings } from "lucide-react";
+import { Link } from "wouter";
 
 const incomeTypeLabels: Record<string, string> = {
   salaire: "Salaire",
@@ -89,6 +89,12 @@ export default function Income() {
           <h2 className="text-3xl font-bold text-gray-900">Gestion des Revenus</h2>
           <p className="text-gray-600 mt-2">Enregistrez vos revenus reçus</p>
         </div>
+        <Link href="/income-types">
+          <Button variant="outline" className="gap-2">
+            <Settings className="h-4 w-4" />
+            Gérer les types
+          </Button>
+        </Link>
       </div>
 
       <IncomeForm />
@@ -210,9 +216,6 @@ export default function Income() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <IncomeTypeManager />
-      </div>
     </div>
   );
 }

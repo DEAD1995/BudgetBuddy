@@ -10,6 +10,7 @@ import Dashboard from "@/pages/dashboard";
 import Expenses from "@/pages/expenses";
 import Bills from "@/pages/bills";
 import Income from "@/pages/income";
+import IncomeTypes from "@/pages/income-types";
 import Reports from "@/pages/reports";
 import History from "@/pages/history";
 import NotFound from "@/pages/not-found";
@@ -24,6 +25,7 @@ function Router() {
           <Route path="/expenses" component={Expenses} />
           <Route path="/bills" component={Bills} />
           <Route path="/income" component={Income} />
+          <Route path="/income-types" component={IncomeTypes} />
           <Route path="/reports" component={Reports} />
           <Route path="/history" component={History} />
           <Route component={NotFound} />
