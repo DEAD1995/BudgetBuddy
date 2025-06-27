@@ -143,7 +143,7 @@ export function IncomeForm() {
           <div className="flex items-end">
             <Button 
               type="submit" 
-              className="w-full bg-success hover:bg-green-700"
+              className="w-full bg-blue-600 hover:bg-blue-700"
               disabled={createIncomeMutation.isPending}
             >
               {createIncomeMutation.isPending ? "Ajout..." : "Ajouter"}
