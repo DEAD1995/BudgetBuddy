@@ -77,6 +77,8 @@ export function IncomeForm({ onSuccess }: IncomeFormProps) {
   });
 
   const onSubmit = (data: InsertIncome) => {
+    console.log("Form data:", data);
+    console.log("Form errors:", form.formState.errors);
     createIncomeMutation.mutate(data);
   };
 
