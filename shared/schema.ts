@@ -25,6 +25,7 @@ export const income = pgTable("income", {
   id: serial("id").primaryKey(),
   date: date("date").notNull(),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  description: text("description"),
   type: text("type").notNull(), // 'salaire', 'freelance', 'investissement', etc.
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
