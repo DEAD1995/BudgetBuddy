@@ -24,11 +24,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-interface IncomeFormProps {
-  onSuccess?: () => void;
-}
-
-export function IncomeForm({ onSuccess }: IncomeFormProps) {
+export function IncomeForm() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -65,7 +61,6 @@ export function IncomeForm({ onSuccess }: IncomeFormProps) {
         title: "Revenu ajouté",
         description: "Le revenu a été enregistré avec succès.",
       });
-      onSuccess?.();
     },
     onError: () => {
       toast({
@@ -77,8 +72,6 @@ export function IncomeForm({ onSuccess }: IncomeFormProps) {
   });
 
   const onSubmit = (data: InsertIncome) => {
-    console.log("Form data:", data);
-    console.log("Form errors:", form.formState.errors);
     createIncomeMutation.mutate(data);
   };
 

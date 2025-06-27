@@ -49,7 +49,6 @@ export class DatabaseStorage implements IStorage {
     if (!this.initialized) {
       try {
         await this.initializeDefaultCategories();
-        await this.initializeDefaultIncomeTypes();
         this.initialized = true;
       } catch (error) {
         console.error('Failed to initialize database:', error);
