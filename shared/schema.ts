@@ -67,6 +67,8 @@ export const insertExpenseCategorySchema = createInsertSchema(expenseCategories)
 export const insertIncomeTypeSchema = createInsertSchema(incomeTypes).omit({
   id: true,
   createdAt: true,
+}).extend({
+  isDefault: z.string().default("false"),
 });
 
 // Relations
