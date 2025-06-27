@@ -1,4 +1,4 @@
-import { expenses, bills, income, expenseCategories, type Expense, type Bill, type Income, type ExpenseCategory, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type Transaction, type MonthlyStats, type CategoryBreakdown } from "@shared/schema";
+import { expenses, bills, income, expenseCategories, incomeTypes, type Expense, type Bill, type Income, type ExpenseCategory, type IncomeType, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type InsertIncomeType, type Transaction, type MonthlyStats, type CategoryBreakdown } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
 export interface IStorage {
@@ -34,6 +34,12 @@ export interface IStorage {
   getExpenseCategories(): Promise<ExpenseCategory[]>;
   updateExpenseCategory(id: number, category: Partial<InsertExpenseCategory>): Promise<ExpenseCategory | undefined>;
   deleteExpenseCategory(id: number): Promise<boolean>;
+
+  // Income Types
+  createIncomeType(type: InsertIncomeType): Promise<IncomeType>;
+  getIncomeTypes(): Promise<IncomeType[]>;
+  updateIncomeType(id: number, type: Partial<InsertIncomeType>): Promise<IncomeType | undefined>;
+  deleteIncomeType(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -71,6 +77,28 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error initializing default categories:', error);
       // Don't throw here - allow the app to continue even if categories can't be initialized
+    }
+  }
+
+  private async initializeDefaultIncomeTypes() {
+    try {
+      const existingTypes = await db.select().from(incomeTypes);
+      if (existingTypes.length === 0) {
+        const defaultTypes = [
+          { name: "salaire", isDefault: "true" },
+          { name: "freelance", isDefault: "true" },
+          { name: "investissement", isDefault: "true" },
+          { name: "bonus", isDefault: "true" },
+          { name: "vente", isDefault: "true" },
+          { name: "cadeau", isDefault: "true" },
+          { name: "autres", isDefault: "true" }
+        ];
+        
+        await db.insert(incomeTypes).values(defaultTypes);
+      }
+    } catch (error) {
+      console.error('Error initializing default income types:', error);
+      // Don't throw here - allow the app to continue even if types can't be initialized
     }
   }
 
@@ -314,6 +342,33 @@ export class DatabaseStorage implements IStorage {
       return false; // Cannot delete default categories
     }
     const result = await db.delete(expenseCategories).where(eq(expenseCategories.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async createIncomeType(typeData: InsertIncomeType): Promise<IncomeType> {
+    const [type] = await db.insert(incomeTypes).values(typeData).returning();
+    return type;
+  }
+
+  async getIncomeTypes(): Promise<IncomeType[]> {
+    await this.initializeDefaultIncomeTypes();
+    return await db.select().from(incomeTypes).orderBy(incomeTypes.name);
+  }
+
+  async updateIncomeType(id: number, typeData: Partial<InsertIncomeType>): Promise<IncomeType | undefined> {
+    const [type] = await db.update(incomeTypes)
+      .set(typeData)
+      .where(eq(incomeTypes.id, id))
+      .returning();
+    return type || undefined;
+  }
+
+  async deleteIncomeType(id: number): Promise<boolean> {
+    const [type] = await db.select().from(incomeTypes).where(eq(incomeTypes.id, id));
+    if (!type || type.isDefault === "true") {
+      return false; // Cannot delete default types
+    }
+    const result = await db.delete(incomeTypes).where(eq(incomeTypes.id, id));
     return (result.rowCount ?? 0) > 0;
   }
 }

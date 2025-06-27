@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { insertIncomeSchema, type InsertIncome } from "@shared/schema";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { insertIncomeSchema, type InsertIncome, type IncomeType } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getTodayDateString, getMaxDateString } from "@/lib/utils";
@@ -24,17 +24,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-const incomeTypes = [
-  { value: "salaire", label: "Salaire" },
-  { value: "freelance", label: "Freelance" },
-  { value: "investissement", label: "Investissement" },
-  { value: "remboursement", label: "Remboursement" },
-  { value: "autre", label: "Autre" },
-];
-
 export function IncomeForm() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const { data: incomeTypes } = useQuery<IncomeType[]>({
+    queryKey: ["/api/income-types"],
+  });
 
   const form = useForm<InsertIncome>({
     resolver: zodResolver(insertIncomeSchema),
@@ -134,9 +130,9 @@ export function IncomeForm() {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {incomeTypes.map((type) => (
-                      <SelectItem key={type.value} value={type.value}>
-                        {type.label}
+                    {incomeTypes?.map((type) => (
+                      <SelectItem key={type.id} value={type.name}>
+                        {type.name.charAt(0).toUpperCase() + type.name.slice(1)}
                       </SelectItem>
                     ))}
                   </SelectContent>

@@ -37,6 +37,13 @@ export const expenseCategories = pgTable("expense_categories", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const incomeTypes = pgTable("income_types", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  isDefault: text("is_default").notNull().default("false"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertExpenseSchema = createInsertSchema(expenses).omit({
   id: true,
   createdAt: true,
@@ -53,6 +60,11 @@ export const insertIncomeSchema = createInsertSchema(income).omit({
 });
 
 export const insertExpenseCategorySchema = createInsertSchema(expenseCategories).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertIncomeTypeSchema = createInsertSchema(incomeTypes).omit({
   id: true,
   createdAt: true,
 });
@@ -77,6 +89,8 @@ export type Income = typeof income.$inferSelect;
 export type InsertIncome = z.infer<typeof insertIncomeSchema>;
 export type ExpenseCategory = typeof expenseCategories.$inferSelect;
 export type InsertExpenseCategory = z.infer<typeof insertExpenseCategorySchema>;
+export type IncomeType = typeof incomeTypes.$inferSelect;
+export type InsertIncomeType = z.infer<typeof insertIncomeTypeSchema>;
 
 export type Transaction = {
   id: number;

@@ -2,7 +2,7 @@ import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import * as XLSX from "xlsx";
 import { storage } from "./storage";
-import { insertExpenseSchema, insertBillSchema, insertIncomeSchema, insertExpenseCategorySchema } from "@shared/schema";
+import { insertExpenseSchema, insertBillSchema, insertIncomeSchema, insertExpenseCategorySchema, insertIncomeTypeSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Expenses routes
@@ -264,6 +264,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Catégorie non trouvée ou catégorie par défaut" });
       }
       res.json({ message: "Catégorie supprimée avec succès" });
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la suppression" });
+    }
+  });
+
+  // Income Types routes
+  app.get("/api/income-types", async (req, res) => {
+    try {
+      const types = await storage.getIncomeTypes();
+      res.json(types);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des types de revenus" });
+    }
+  });
+
+  app.post("/api/income-types", async (req, res) => {
+    try {
+      const validated = insertIncomeTypeSchema.parse(req.body);
+      const type = await storage.createIncomeType(validated);
+      res.json(type);
+    } catch (error) {
+      res.status(400).json({ message: "Données invalides pour le type de revenu" });
+    }
+  });
+
+  app.put("/api/income-types/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validated = insertIncomeTypeSchema.partial().parse(req.body);
+      const type = await storage.updateIncomeType(id, validated);
+      if (!type) {
+        return res.status(404).json({ message: "Type de revenu non trouvé" });
+      }
+      res.json(type);
+    } catch (error) {
+      res.status(400).json({ message: "Données invalides pour la mise à jour" });
+    }
+  });
+
+  app.delete("/api/income-types/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteIncomeType(id);
+      if (!success) {
+        return res.status(404).json({ message: "Type de revenu non trouvé ou type par défaut" });
+      }
+      res.json({ message: "Type de revenu supprimé avec succès" });
     } catch (error) {
       res.status(500).json({ message: "Erreur lors de la suppression" });
     }

@@ -4,6 +4,7 @@ import { type Income } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { IncomeForm } from "@/components/income-form";
+import { IncomeTypeManager } from "@/components/income-type-manager";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Edit, Trash2 } from "lucide-react";
@@ -75,6 +76,10 @@ export default function Income() {
       </div>
 
       <IncomeForm />
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <IncomeTypeManager />
+      </div>
 
       <Card>
         <CardHeader>
