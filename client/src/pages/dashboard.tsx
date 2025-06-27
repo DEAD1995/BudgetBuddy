@@ -1,24 +1,34 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentMonth, getMonthName, formatCurrency } from "@/lib/utils";
 import { type MonthlyStats, type Transaction, type CategoryBreakdown } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ExpenseChart } from "@/components/charts/expense-chart";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { ArrowUp, ArrowDown, TrendingUp, BarChart3 } from "lucide-react";
 
 export default function Dashboard() {
-  const { year, month } = getCurrentMonth();
+  const { year: currentYear, month: currentMonth } = getCurrentMonth();
+  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
 
   const { data: stats, isLoading: statsLoading } = useQuery<MonthlyStats>({
-    queryKey: [`/api/stats/${year}/${month}`],
+    queryKey: [`/api/stats/${selectedYear}/${selectedMonth}`],
   });
 
   const { data: transactions } = useQuery<Transaction[]>({
-    queryKey: [`/api/transactions/${year}/${month}`],
+    queryKey: [`/api/transactions/${selectedYear}/${selectedMonth}`],
   });
 
   const { data: categoryData } = useQuery<CategoryBreakdown[]>({
-    queryKey: [`/api/categories/${year}/${month}`],
+    queryKey: [`/api/categories/${selectedYear}/${selectedMonth}`],
   });
 
   const recentTransactions = transactions?.slice(0, 5) || [];
@@ -41,11 +51,46 @@ export default function Dashboard() {
   return (
     <div className="p-8">
       <div className="mb-8">
-        <h2 className="text-3xl font-bold text-gray-900">Tableau de Bord</h2>
-        <p className="text-gray-600 mt-2">
-          Vue d'ensemble de vos finances pour{" "}
-          <span className="font-semibold">{getMonthName(month)} {year}</span>
-        </p>
+        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900">Tableau de Bord</h2>
+            <p className="text-gray-600 mt-2">
+              Vue d'ensemble de vos finances pour{" "}
+              <span className="font-semibold">{getMonthName(selectedMonth)} {selectedYear}</span>
+            </p>
+          </div>
+          <div className="flex gap-4">
+            <Select value={selectedMonth.toString()} onValueChange={(value) => setSelectedMonth(parseInt(value))}>
+              <SelectTrigger className="w-[140px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">Janvier</SelectItem>
+                <SelectItem value="2">Février</SelectItem>
+                <SelectItem value="3">Mars</SelectItem>
+                <SelectItem value="4">Avril</SelectItem>
+                <SelectItem value="5">Mai</SelectItem>
+                <SelectItem value="6">Juin</SelectItem>
+                <SelectItem value="7">Juillet</SelectItem>
+                <SelectItem value="8">Août</SelectItem>
+                <SelectItem value="9">Septembre</SelectItem>
+                <SelectItem value="10">Octobre</SelectItem>
+                <SelectItem value="11">Novembre</SelectItem>
+                <SelectItem value="12">Décembre</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={selectedYear.toString()} onValueChange={(value) => setSelectedYear(parseInt(value))}>
+              <SelectTrigger className="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="2024">2024</SelectItem>
+                <SelectItem value="2025">2025</SelectItem>
+                <SelectItem value="2026">2026</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
       </div>
 
       {/* Monthly Overview Cards */}
