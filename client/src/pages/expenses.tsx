@@ -5,7 +5,6 @@ import { type Expense, type ExpenseCategory } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { ExpenseForm } from "@/components/expense-form";
-import { CategoryManager } from "@/components/category-manager";
 import { ExcelImport } from "@/components/excel-import";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,7 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Edit, Trash2, Download } from "lucide-react";
+import { Edit, Trash2, Download, Settings } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Expenses() {
   const { year: currentYear, month: currentMonth } = getCurrentMonth();
@@ -125,12 +125,18 @@ export default function Expenses() {
           <h2 className="text-3xl font-bold text-gray-900">Gestion des Dépenses</h2>
           <p className="text-gray-600 mt-2">Enregistrez vos dépenses quotidiennes</p>
         </div>
-        <ExcelImport />
+        <div className="flex items-center gap-4">
+          <Link href="/expense-categories">
+            <Button variant="outline" className="gap-2">
+              <Settings className="h-4 w-4" />
+              Gérer les catégories
+            </Button>
+          </Link>
+          <ExcelImport />
+        </div>
       </div>
 
       <ExpenseForm />
-
-      <CategoryManager />
 
       <Card>
         <CardHeader>
