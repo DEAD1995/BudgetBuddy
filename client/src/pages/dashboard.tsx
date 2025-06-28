@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { ExpenseChart } from "@/components/charts/expense-chart";
 import { TrendChart } from "@/components/charts/trend-chart";
+import { MonthlyComparisonChart } from "@/components/charts/monthly-comparison-chart";
 import { ArrowUp, ArrowDown, TrendingUp, BarChart3 } from "lucide-react";
 
 export default function Dashboard() {
@@ -30,6 +31,79 @@ export default function Dashboard() {
   const { data: categoryData } = useQuery<CategoryBreakdown[]>({
     queryKey: [`/api/categories/${selectedYear}/${selectedMonth}`],
   });
+
+  // Fetch data for the last 6 months for comparison chart
+  const monthsToFetch = [];
+  for (let i = 5; i >= 0; i--) {
+    let month = selectedMonth - i;
+    let year = selectedYear;
+    if (month <= 0) {
+      month += 12;
+      year -= 1;
+    }
+    monthsToFetch.push({ year, month });
+  }
+
+  // Fixed order queries to avoid hook ordering issues
+  const month1 = monthsToFetch[0];
+  const month2 = monthsToFetch[1];
+  const month3 = monthsToFetch[2];
+  const month4 = monthsToFetch[3];
+  const month5 = monthsToFetch[4];
+  const month6 = monthsToFetch[5];
+
+  const { data: stats1 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${month1.year}/${month1.month}`],
+  });
+  const { data: stats2 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${month2.year}/${month2.month}`],
+  });
+  const { data: stats3 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${month3.year}/${month3.month}`],
+  });
+  const { data: stats4 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${month4.year}/${month4.month}`],
+  });
+  const { data: stats5 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${month5.year}/${month5.month}`],
+  });
+  const { data: stats6 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${month6.year}/${month6.month}`],
+  });
+
+  // Prepare data for monthly comparison chart
+  const monthlyComparisonData = [
+    {
+      month: `${getMonthName(month1.month).substring(0, 3)} ${month1.year}`,
+      income: stats1?.totalIncome || 0,
+      expenses: (stats1?.totalExpenses || 0) + (stats1?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(month2.month).substring(0, 3)} ${month2.year}`,
+      income: stats2?.totalIncome || 0,
+      expenses: (stats2?.totalExpenses || 0) + (stats2?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(month3.month).substring(0, 3)} ${month3.year}`,
+      income: stats3?.totalIncome || 0,
+      expenses: (stats3?.totalExpenses || 0) + (stats3?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(month4.month).substring(0, 3)} ${month4.year}`,
+      income: stats4?.totalIncome || 0,
+      expenses: (stats4?.totalExpenses || 0) + (stats4?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(month5.month).substring(0, 3)} ${month5.year}`,
+      income: stats5?.totalIncome || 0,
+      expenses: (stats5?.totalExpenses || 0) + (stats5?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(month6.month).substring(0, 3)} ${month6.year}`,
+      income: stats6?.totalIncome || 0,
+      expenses: (stats6?.totalExpenses || 0) + (stats6?.totalBills || 0),
+    },
+  ];
 
   const recentTransactions = transactions?.slice(0, 5) || [];
 
@@ -156,19 +230,19 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
         <Card>
           <CardHeader>
-            <CardTitle>Répartition des Dépenses</CardTitle>
+            <CardTitle>Comparaison Revenus vs Dépenses</CardTitle>
           </CardHeader>
           <CardContent>
-            <ExpenseChart data={categoryData || []} />
+            <MonthlyComparisonChart data={monthlyComparisonData} />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Évolution Mensuelle</CardTitle>
+            <CardTitle>Répartition des Dépenses</CardTitle>
           </CardHeader>
           <CardContent>
-            <TrendChart />
+            <ExpenseChart data={categoryData || []} />
           </CardContent>
         </Card>
       </div>
