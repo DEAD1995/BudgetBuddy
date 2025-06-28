@@ -9,6 +9,7 @@ import { Sidebar } from "@/components/sidebar";
 import Dashboard from "@/pages/dashboard";
 import Expenses from "@/pages/expenses";
 import ExpenseCategories from "@/pages/expense-categories";
+import Forecasts from "@/pages/forecasts";
 import Bills from "@/pages/bills";
 import Income from "@/pages/income";
 import IncomeTypes from "@/pages/income-types";
@@ -25,6 +26,7 @@ function Router() {
           <Route path="/" component={Dashboard} />
           <Route path="/expenses" component={Expenses} />
           <Route path="/expense-categories" component={ExpenseCategories} />
+          <Route path="/forecasts" component={Forecasts} />
           <Route path="/bills" component={Bills} />
           <Route path="/income" component={Income} />
           <Route path="/income-types" component={IncomeTypes} />

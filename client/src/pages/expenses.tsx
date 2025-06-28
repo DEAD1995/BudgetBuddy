@@ -6,7 +6,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { ExpenseForm } from "@/components/expense-form";
 import { ExcelImport } from "@/components/excel-import";
-import { ExpenseForecast } from "@/components/expense-forecast";
+import { ExpenseForecastSummary } from "@/components/expense-forecast-summary";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -140,7 +140,7 @@ export default function Expenses() {
       <ExpenseForm />
 
       <div className="mb-8">
-        <ExpenseForecast />
+        <ExpenseForecastSummary />
       </div>
 
       <Card>
