@@ -22,6 +22,57 @@ import {
 import { Edit, Trash2, Download, Settings, Target } from "lucide-react";
 import { Link } from "wouter";
 
+// Composant pour afficher le résumé mensuel des dépenses
+function MonthlyExpensesSummary({ selectedYear }: { selectedYear: number }) {
+  const months = Array.from({ length: 12 }, (_, i) => i + 1);
+  
+  return (
+    <Card className="mb-6">
+      <CardHeader>
+        <CardTitle>Dépenses Totales par Mois - {selectedYear}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {months.map((month) => (
+            <MonthlyExpenseCard key={month} year={selectedYear} month={month} />
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// Composant pour une carte mensuelle
+function MonthlyExpenseCard({ year, month }: { year: number; month: number }) {
+  const { data: expenses } = useQuery<Expense[]>({
+    queryKey: [`/api/expenses/${year}/${month}`],
+  });
+
+  const total = expenses?.reduce((sum, expense) => sum + parseFloat(expense.amount), 0) || 0;
+  const count = expenses?.length || 0;
+  
+  const monthNames = [
+    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+    "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
+  ];
+
+  return (
+    <div className="p-4 border rounded-lg bg-gradient-to-r from-red-50 to-orange-50 border-red-200 hover:shadow-md transition-shadow">
+      <div className="text-center">
+        <p className="text-sm font-medium text-gray-600 mb-1">
+          {monthNames[month - 1]}
+        </p>
+        <p className="text-xl font-bold text-red-600 mb-2">
+          {formatCurrency(total)}
+        </p>
+        <p className="text-xs text-gray-500">
+          {count} dépense(s)
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function Expenses() {
   const { year: currentYear, month: currentMonth } = getCurrentMonth();
   const { toast } = useToast();
@@ -145,45 +196,8 @@ export default function Expenses() {
 
       <ExpenseForm />
 
-      {/* Résumé des dépenses par date */}
-      {filteredExpenses.length > 0 && (
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>Dépenses par Date - {selectedMonth}/{selectedYear}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {Object.entries(
-                filteredExpenses.reduce((acc, expense) => {
-                  const date = expense.date;
-                  acc[date] = (acc[date] || 0) + parseFloat(expense.amount);
-                  return acc;
-                }, {} as Record<string, number>)
-              )
-              .sort(([a], [b]) => new Date(b).getTime() - new Date(a).getTime())
-              .map(([date, total]) => (
-                <div key={date} className="p-4 border rounded-lg bg-gradient-to-r from-red-50 to-orange-50 border-red-200">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">
-                        {formatDate(date)}
-                      </p>
-                      <p className="text-2xl font-bold text-red-600">
-                        {formatCurrency(total)}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-gray-500">
-                        {filteredExpenses.filter(e => e.date === date).length} dépense(s)
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      {/* Résumé des dépenses par mois */}
+      <MonthlyExpensesSummary selectedYear={selectedYear} />
 
       <Card>
         <CardHeader>
