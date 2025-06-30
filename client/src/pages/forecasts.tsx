@@ -368,14 +368,14 @@ export default function Forecasts() {
               </Dialog>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-2">
               {forecastData.map((forecast) => (
                 <Card key={forecast.category} className="border-l-4 border-l-primary">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
+                  <CardContent className="p-3">
+                    <div className="flex items-center justify-between mb-2">
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <h3 className="font-semibold text-lg capitalize">
+                          <h3 className="font-semibold text-base capitalize">
                             {forecast.category}
                           </h3>
                           <div className="flex items-center space-x-2">
@@ -397,48 +397,48 @@ export default function Forecasts() {
                           </div>
                         </div>
                         {forecast.description && (
-                          <p className="text-gray-600 text-sm mt-1">{forecast.description}</p>
+                          <p className="text-gray-600 text-xs mt-0.5">{forecast.description}</p>
                         )}
                         {forecast.date && (
-                          <p className="text-blue-600 text-sm mt-1">
+                          <p className="text-blue-600 text-xs mt-0.5">
                             📅 Date prévue : {new Date(forecast.date).toLocaleDateString('fr-FR')}
                           </p>
                         )}
                       </div>
                     </div>
                     
-                    <div className="grid grid-cols-3 gap-4 mb-4">
-                      <div className="text-center p-3 bg-blue-50 rounded">
-                        <div className="font-bold text-blue-600">
+                    <div className="grid grid-cols-3 gap-2 mb-3">
+                      <div className="text-center p-2 bg-blue-50 rounded">
+                        <div className="font-semibold text-sm text-blue-600">
                           {formatCurrency(forecast.plannedAmount)}
                         </div>
                         <div className="text-xs text-gray-600">Budget prévu</div>
                       </div>
-                      <div className="text-center p-3 bg-green-50 rounded">
-                        <div className="font-bold text-green-600">
+                      <div className="text-center p-2 bg-green-50 rounded">
+                        <div className="font-semibold text-sm text-green-600">
                           {formatCurrency(forecast.actualAmount)}
                         </div>
                         <div className="text-xs text-gray-600">Dépensé</div>
                       </div>
-                      <div className="text-center p-3 bg-gray-50 rounded">
-                        <div className={`font-bold ${forecast.plannedAmount - forecast.actualAmount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      <div className="text-center p-2 bg-gray-50 rounded">
+                        <div className={`font-semibold text-sm ${forecast.plannedAmount - forecast.actualAmount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                           {formatCurrency(forecast.plannedAmount - forecast.actualAmount)}
                         </div>
                         <div className="text-xs text-gray-600">Restant</div>
                       </div>
                     </div>
                     
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Utilisation</span>
-                        <span className={`text-sm font-medium ${forecast.percentage > 100 ? 'text-red-600' : forecast.percentage > 80 ? 'text-orange-600' : 'text-green-600'}`}>
+                        <span className="text-xs font-medium">Utilisation</span>
+                        <span className={`text-xs font-medium ${forecast.percentage > 100 ? 'text-red-600' : forecast.percentage > 80 ? 'text-orange-600' : 'text-green-600'}`}>
                           {forecast.percentage.toFixed(1)}%
                         </span>
                       </div>
-                      <Progress value={Math.min(forecast.percentage, 100)} className="h-2" />
+                      <Progress value={Math.min(forecast.percentage, 100)} className="h-1.5" />
                       {forecast.percentage > 100 && (
-                        <div className="text-sm text-red-600 flex items-center">
-                          <AlertCircle className="h-4 w-4 mr-1" />
+                        <div className="text-xs text-red-600 flex items-center">
+                          <AlertCircle className="h-3 w-3 mr-1" />
                           Dépassement de {formatCurrency(forecast.actualAmount - forecast.plannedAmount)}
                         </div>
                       )}
