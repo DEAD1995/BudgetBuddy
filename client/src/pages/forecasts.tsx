@@ -43,6 +43,7 @@ export default function Forecasts() {
     plannedAmount: "",
     description: "",
   });
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Utilisation du localStorage pour stocker les prévisions localement
   const getStoredForecasts = (): Record<string, Record<string, { amount: number; description?: string }>> => {
@@ -72,10 +73,13 @@ export default function Forecasts() {
     return acc;
   }, {} as Record<string, number>) || {};
 
-  // Obtenir les prévisions pour le mois sélectionné
+  // Obtenir les prévisions pour le mois sélectionné (refresh key force la recalculation)
   const monthKey = `${selectedYear}-${selectedMonth}`;
   const storedForecasts = getStoredForecasts();
   const monthForecasts = storedForecasts[monthKey] || {};
+  
+  // Use refreshKey to force component updates
+  const _ = refreshKey;
 
   // Préparer les données de prévision
   const forecastData: ExpenseForecast[] = Object.keys(monthForecasts).map(category => {
@@ -116,8 +120,8 @@ export default function Forecasts() {
     setIsDialogOpen(false);
     setEditingForecast(null);
     
-    // Force re-render
-    window.location.reload();
+    // Trigger re-render
+    setRefreshKey(prev => prev + 1);
   };
 
   const handleEditForecast = (category: string) => {
@@ -139,7 +143,7 @@ export default function Forecasts() {
       if (forecasts[monthKey] && forecasts[monthKey][category]) {
         delete forecasts[monthKey][category];
         setStoredForecasts(forecasts);
-        window.location.reload();
+        setRefreshKey(prev => prev + 1);
       }
     }
   };
@@ -148,6 +152,13 @@ export default function Forecasts() {
     setIsDialogOpen(false);
     setEditingForecast(null);
     setNewForecast({ category: "", plannedAmount: "", description: "" });
+  };
+
+  const handleDialogChange = (open: boolean) => {
+    if (!open) {
+      handleCloseDialog();
+    }
+    setIsDialogOpen(open);
   };
 
   return (
@@ -189,9 +200,13 @@ export default function Forecasts() {
             </SelectContent>
           </Select>
           
-          <Dialog open={isDialogOpen} onOpenChange={handleCloseDialog}>
+          <Dialog open={isDialogOpen} onOpenChange={handleDialogChange}>
             <DialogTrigger asChild>
-              <Button className="gap-2">
+              <Button className="gap-2" onClick={() => {
+                setEditingForecast(null);
+                setNewForecast({ category: "", plannedAmount: "", description: "" });
+                setIsDialogOpen(true);
+              }}>
                 <Plus className="h-4 w-4" />
                 Nouvelle Prévision
               </Button>
