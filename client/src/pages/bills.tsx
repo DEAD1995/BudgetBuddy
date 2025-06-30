@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getCurrentMonth, formatCurrency, formatDate } from "@/lib/utils";
 import { type Bill } from "@shared/schema";
@@ -7,15 +8,24 @@ import { BillForm } from "@/components/bill-form";
 import { ExcelImport } from "@/components/excel-import";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Edit, Trash2 } from "lucide-react";
 
 export default function Bills() {
-  const { year, month } = getCurrentMonth();
+  const { year: currentYear, month: currentMonth } = getCurrentMonth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
 
   const { data: bills, isLoading } = useQuery<Bill[]>({
-    queryKey: [`/api/bills/${year}/${month}`],
+    queryKey: [`/api/bills/${selectedYear}/${selectedMonth}`],
   });
 
   const deleteBillMutation = useMutation({
@@ -23,7 +33,7 @@ export default function Bills() {
       await apiRequest("DELETE", `/api/bills/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/bills"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/bills/${selectedYear}/${selectedMonth}`] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
       toast({
@@ -110,11 +120,45 @@ export default function Bills() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Factures Payées ce Mois</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle>Factures de {selectedMonth}/{selectedYear}</CardTitle>
+            <div className="flex items-center space-x-4">
+              <Select value={String(selectedYear)} onValueChange={(value) => setSelectedYear(Number(value))}>
+                <SelectTrigger className="w-24">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="2024">2024</SelectItem>
+                  <SelectItem value="2025">2025</SelectItem>
+                  <SelectItem value="2026">2026</SelectItem>
+                </SelectContent>
+              </Select>
+              
+              <Select value={String(selectedMonth)} onValueChange={(value) => setSelectedMonth(Number(value))}>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">Janvier</SelectItem>
+                  <SelectItem value="2">Février</SelectItem>
+                  <SelectItem value="3">Mars</SelectItem>
+                  <SelectItem value="4">Avril</SelectItem>
+                  <SelectItem value="5">Mai</SelectItem>
+                  <SelectItem value="6">Juin</SelectItem>
+                  <SelectItem value="7">Juillet</SelectItem>
+                  <SelectItem value="8">Août</SelectItem>
+                  <SelectItem value="9">Septembre</SelectItem>
+                  <SelectItem value="10">Octobre</SelectItem>
+                  <SelectItem value="11">Novembre</SelectItem>
+                  <SelectItem value="12">Décembre</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           {!bills || bills.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">Aucune facture ce mois-ci</p>
+            <p className="text-gray-500 text-center py-8">Aucune facture pour {selectedMonth}/{selectedYear}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
