@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getCurrentMonth, getMonthName, formatCurrency } from "@/lib/utils";
+import { getCurrentMonth, getMonthName, formatCurrency, getTodayDateString } from "@/lib/utils";
 import { type ExpenseCategory, type MonthlyStats } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ interface ExpenseForecast {
   actualAmount: number;
   percentage: number;
   description?: string;
+  date?: string;
 }
 
 export default function Forecasts() {
@@ -42,11 +43,12 @@ export default function Forecasts() {
     category: "",
     plannedAmount: "",
     description: "",
+    date: "",
   });
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Utilisation du localStorage pour stocker les prévisions localement
-  const getStoredForecasts = (): Record<string, Record<string, { amount: number; description?: string }>> => {
+  const getStoredForecasts = (): Record<string, Record<string, { amount: number; description?: string; date?: string }>> => {
     const stored = localStorage.getItem('expenseForecasts');
     return stored ? JSON.parse(stored) : {};
   };
@@ -86,6 +88,7 @@ export default function Forecasts() {
     const forecastInfo = monthForecasts[category];
     const plannedAmount = typeof forecastInfo === 'number' ? forecastInfo : forecastInfo.amount;
     const description = typeof forecastInfo === 'object' ? forecastInfo.description : undefined;
+    const date = typeof forecastInfo === 'object' ? forecastInfo.date : undefined;
     const actualAmount = expensesByCategory[category] || 0;
     const percentage = plannedAmount > 0 ? (actualAmount / plannedAmount) * 100 : 0;
     
@@ -95,6 +98,7 @@ export default function Forecasts() {
       actualAmount,
       percentage,
       description,
+      date,
     };
   });
 
@@ -113,10 +117,11 @@ export default function Forecasts() {
     forecasts[monthKey][newForecast.category] = {
       amount: parseFloat(newForecast.plannedAmount),
       description: newForecast.description || undefined,
+      date: newForecast.date || undefined,
     };
     setStoredForecasts(forecasts);
     
-    setNewForecast({ category: "", plannedAmount: "", description: "" });
+    setNewForecast({ category: "", plannedAmount: "", description: "", date: "" });
     setIsDialogOpen(false);
     setEditingForecast(null);
     
@@ -132,6 +137,7 @@ export default function Forecasts() {
       category,
       plannedAmount: forecastInfo.amount.toString(),
       description: forecastInfo.description || "",
+      date: forecastInfo.date || "",
     });
     setEditingForecast(category);
     setIsDialogOpen(true);
@@ -151,7 +157,7 @@ export default function Forecasts() {
   const handleCloseDialog = () => {
     setIsDialogOpen(false);
     setEditingForecast(null);
-    setNewForecast({ category: "", plannedAmount: "", description: "" });
+    setNewForecast({ category: "", plannedAmount: "", description: "", date: "" });
   };
 
   const handleDialogChange = (open: boolean) => {
@@ -204,7 +210,7 @@ export default function Forecasts() {
             <DialogTrigger asChild>
               <Button className="gap-2" onClick={() => {
                 setEditingForecast(null);
-                setNewForecast({ category: "", plannedAmount: "", description: "" });
+                setNewForecast({ category: "", plannedAmount: "", description: "", date: "" });
                 setIsDialogOpen(true);
               }}>
                 <Plus className="h-4 w-4" />
@@ -260,6 +266,15 @@ export default function Forecasts() {
                     value={newForecast.description}
                     onChange={(e) => setNewForecast({ ...newForecast, description: e.target.value })}
                     placeholder="Note ou objectif pour cette prévision..."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="date">Date prévue (optionnel)</Label>
+                  <Input
+                    id="date"
+                    type="date"
+                    value={newForecast.date}
+                    onChange={(e) => setNewForecast({ ...newForecast, date: e.target.value })}
                   />
                 </div>
                 <div className="flex justify-end space-x-2">
@@ -383,6 +398,11 @@ export default function Forecasts() {
                         </div>
                         {forecast.description && (
                           <p className="text-gray-600 text-sm mt-1">{forecast.description}</p>
+                        )}
+                        {forecast.date && (
+                          <p className="text-blue-600 text-sm mt-1">
+                            📅 Date prévue : {new Date(forecast.date).toLocaleDateString('fr-FR')}
+                          </p>
                         )}
                       </div>
                     </div>
