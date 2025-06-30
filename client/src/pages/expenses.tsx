@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Edit, Trash2, Download, Settings } from "lucide-react";
+import { Edit, Trash2, Download, Settings, Target } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Expenses() {
@@ -131,6 +131,12 @@ export default function Expenses() {
             <Button variant="outline" className="gap-2">
               <Settings className="h-4 w-4" />
               Gérer les catégories
+            </Button>
+          </Link>
+          <Link href="/forecasts">
+            <Button variant="outline" className="gap-2">
+              <Target className="h-4 w-4" />
+              Gérer les prévisions
             </Button>
           </Link>
           <ExcelImport />
