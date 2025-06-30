@@ -23,13 +23,22 @@ import { Edit, Trash2, Download, Settings, Target } from "lucide-react";
 import { Link } from "wouter";
 
 // Composant pour afficher le résumé mensuel des dépenses
-function MonthlyExpensesSummary({ selectedYear, selectedMonth }: { selectedYear: number; selectedMonth: number }) {
+function MonthlyExpensesSummary({ selectedYear, selectedMonth, categoryFilter }: { 
+  selectedYear: number; 
+  selectedMonth: number; 
+  categoryFilter: string;
+}) {
   const { data: expenses } = useQuery<Expense[]>({
     queryKey: [`/api/expenses/${selectedYear}/${selectedMonth}`],
   });
 
-  const total = expenses?.reduce((sum, expense) => sum + parseFloat(expense.amount), 0) || 0;
-  const count = expenses?.length || 0;
+  // Filtrer les dépenses par catégorie si une catégorie est sélectionnée
+  const filteredExpenses = categoryFilter === "all" 
+    ? expenses || []
+    : expenses?.filter(expense => expense.category === categoryFilter) || [];
+
+  const total = filteredExpenses.reduce((sum, expense) => sum + parseFloat(expense.amount), 0);
+  const count = filteredExpenses.length;
   
   const monthNames = [
     "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
@@ -40,19 +49,31 @@ function MonthlyExpensesSummary({ selectedYear, selectedMonth }: { selectedYear:
     return null; // Ne rien afficher s'il n'y a pas de dépenses
   }
 
+  const titleSuffix = categoryFilter === "all" 
+    ? "" 
+    : ` - ${categoryFilter.charAt(0).toUpperCase() + categoryFilter.slice(1)}`;
+
+  const cardStyle = categoryFilter === "all"
+    ? "bg-gradient-to-r from-red-50 to-orange-50 border-red-200"
+    : "bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200";
+
+  const textColor = categoryFilter === "all" ? "text-red-600" : "text-blue-600";
+
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>Résumé des Dépenses - {monthNames[selectedMonth - 1]} {selectedYear}</CardTitle>
+        <CardTitle>
+          Résumé des Dépenses - {monthNames[selectedMonth - 1]} {selectedYear}{titleSuffix}
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex justify-center">
-          <div className="p-6 border rounded-lg bg-gradient-to-r from-red-50 to-orange-50 border-red-200 hover:shadow-md transition-shadow w-full max-w-sm">
+          <div className={`p-6 border rounded-lg hover:shadow-md transition-shadow w-full max-w-sm ${cardStyle}`}>
             <div className="text-center">
               <p className="text-lg font-medium text-gray-600 mb-2">
-                Total des dépenses
+                {categoryFilter === "all" ? "Total des dépenses" : `Dépenses ${categoryFilter}`}
               </p>
-              <p className="text-3xl font-bold text-red-600 mb-3">
+              <p className={`text-3xl font-bold mb-3 ${textColor}`}>
                 {formatCurrency(total)}
               </p>
               <p className="text-sm text-gray-500">
@@ -261,15 +282,11 @@ export default function Expenses() {
       <ExpenseForm />
 
       {/* Résumé des dépenses pour le mois sélectionné */}
-      <MonthlyExpensesSummary selectedYear={selectedYear} selectedMonth={selectedMonth} />
-      
-      {/* Résumé par catégorie si une catégorie est sélectionnée */}
-      {categoryFilter !== "all" && (
-        <CategoryMonthlyExpensesSummary 
-          selectedYear={selectedYear} 
-          category={categoryFilter}
-        />
-      )}
+      <MonthlyExpensesSummary 
+        selectedYear={selectedYear} 
+        selectedMonth={selectedMonth} 
+        categoryFilter={categoryFilter}
+      />
 
       <Card>
         <CardHeader>
