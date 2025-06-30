@@ -7,14 +7,12 @@ import {
   TrendingUp, 
   PieChart, 
   History,
-  Target,
   Wallet
 } from "lucide-react";
 
 const navigation = [
   { name: "Tableau de Bord", href: "/", icon: PieChart },
   { name: "Dépenses", href: "/expenses", icon: Receipt },
-  { name: "Prévisions", href: "/forecasts", icon: Target },
   { name: "Factures", href: "/bills", icon: FileText },
   { name: "Revenus", href: "/income", icon: TrendingUp },
   { name: "Rapports", href: "/reports", icon: BarChart3 },
