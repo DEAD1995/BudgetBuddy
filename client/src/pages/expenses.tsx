@@ -66,7 +66,76 @@ function MonthlyExpensesSummary({ selectedYear, selectedMonth }: { selectedYear:
   );
 }
 
+// Composant pour afficher le résumé mensuel par catégorie
+function CategoryMonthlyExpensesSummary({ selectedYear, category }: { selectedYear: number; category: string }) {
+  const months = Array.from({ length: 12 }, (_, i) => i + 1);
+  
+  const monthNames = [
+    "Jan", "Fév", "Mar", "Avr", "Mai", "Jun",
+    "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"
+  ];
 
+  return (
+    <Card className="mb-6">
+      <CardHeader>
+        <CardTitle>
+          Dépenses "{category.charAt(0).toUpperCase() + category.slice(1)}" par Mois - {selectedYear}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+          {months.map((month) => (
+            <CategoryMonthCard 
+              key={month} 
+              year={selectedYear} 
+              month={month} 
+              category={category}
+              monthName={monthNames[month - 1]}
+            />
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// Composant pour une carte mensuelle de catégorie
+function CategoryMonthCard({ year, month, category, monthName }: { 
+  year: number; 
+  month: number; 
+  category: string;
+  monthName: string;
+}) {
+  const { data: expenses } = useQuery<Expense[]>({
+    queryKey: [`/api/expenses/${year}/${month}`],
+  });
+
+  const categoryExpenses = expenses?.filter(expense => expense.category === category) || [];
+  const total = categoryExpenses.reduce((sum, expense) => sum + parseFloat(expense.amount), 0);
+  const count = categoryExpenses.length;
+
+  return (
+    <div className={`p-3 border rounded-lg transition-all hover:shadow-md ${
+      total > 0 
+        ? 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200' 
+        : 'bg-gray-50 border-gray-200'
+    }`}>
+      <div className="text-center">
+        <p className="text-xs font-medium text-gray-600 mb-1">
+          {monthName}
+        </p>
+        <p className={`text-lg font-bold mb-1 ${
+          total > 0 ? 'text-blue-600' : 'text-gray-400'
+        }`}>
+          {total > 0 ? formatCurrency(total) : '0 €'}
+        </p>
+        <p className="text-xs text-gray-500">
+          {count} dép.
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function Expenses() {
   const { year: currentYear, month: currentMonth } = getCurrentMonth();
@@ -193,6 +262,14 @@ export default function Expenses() {
 
       {/* Résumé des dépenses pour le mois sélectionné */}
       <MonthlyExpensesSummary selectedYear={selectedYear} selectedMonth={selectedMonth} />
+      
+      {/* Résumé par catégorie si une catégorie est sélectionnée */}
+      {categoryFilter !== "all" && (
+        <CategoryMonthlyExpensesSummary 
+          selectedYear={selectedYear} 
+          category={categoryFilter}
+        />
+      )}
 
       <Card>
         <CardHeader>
