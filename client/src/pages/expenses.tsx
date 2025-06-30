@@ -145,6 +145,46 @@ export default function Expenses() {
 
       <ExpenseForm />
 
+      {/* Résumé des dépenses par date */}
+      {filteredExpenses.length > 0 && (
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>Dépenses par Date - {selectedMonth}/{selectedYear}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {Object.entries(
+                filteredExpenses.reduce((acc, expense) => {
+                  const date = expense.date;
+                  acc[date] = (acc[date] || 0) + parseFloat(expense.amount);
+                  return acc;
+                }, {} as Record<string, number>)
+              )
+              .sort(([a], [b]) => new Date(b).getTime() - new Date(a).getTime())
+              .map(([date, total]) => (
+                <div key={date} className="p-4 border rounded-lg bg-gradient-to-r from-red-50 to-orange-50 border-red-200">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">
+                        {formatDate(date)}
+                      </p>
+                      <p className="text-2xl font-bold text-red-600">
+                        {formatCurrency(total)}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-gray-500">
+                        {filteredExpenses.filter(e => e.date === date).length} dépense(s)
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
