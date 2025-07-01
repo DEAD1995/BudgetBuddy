@@ -87,7 +87,26 @@ export default function Bills() {
           <h2 className="text-3xl font-bold text-gray-900">Gestion des Factures</h2>
           <p className="text-gray-600 mt-2">Suivez vos factures récurrentes et ponctuelles</p>
         </div>
-        <ExcelImport />
+        <div className="flex items-center gap-3">
+          <Link href="/bill-types">
+            <Button 
+              variant="outline"
+              className="border-purple-600 text-purple-600 hover:bg-purple-50"
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              Gérer les Types
+            </Button>
+          </Link>
+          <Link href="/bill-forecasts">
+            <Button 
+              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+            >
+              <Target className="mr-2 h-4 w-4" />
+              Prévisions
+            </Button>
+          </Link>
+          <ExcelImport />
+        </div>
       </div>
 
       {/* Bills Overview */}
@@ -118,27 +137,6 @@ export default function Bills() {
       </div>
 
       <BillForm />
-
-      {/* Boutons d'action */}
-      <div className="mb-6 flex justify-center gap-4">
-        <Link href="/bill-forecasts">
-          <Button 
-            className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300"
-          >
-            <Target className="mr-2 h-5 w-5" />
-            Prévisions de Factures
-          </Button>
-        </Link>
-        <Link href="/bill-types">
-          <Button 
-            variant="outline"
-            className="border-purple-600 text-purple-600 hover:bg-purple-50 px-6 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300"
-          >
-            <Settings className="mr-2 h-5 w-5" />
-            Gérer les Types
-          </Button>
-        </Link>
-      </div>
 
       <Card>
         <CardHeader>
