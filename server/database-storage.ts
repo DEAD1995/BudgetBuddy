@@ -1,4 +1,4 @@
-import { expenses, bills, income, expenseCategories, incomeTypes, type Expense, type Bill, type Income, type ExpenseCategory, type IncomeType, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type InsertIncomeType, type Transaction, type MonthlyStats, type CategoryBreakdown } from "@shared/schema";
+import { expenses, bills, income, expenseCategories, incomeTypes, billTypes, type Expense, type Bill, type Income, type ExpenseCategory, type IncomeType, type BillType, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type InsertIncomeType, type InsertBillType, type Transaction, type MonthlyStats, type CategoryBreakdown } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
 export interface IStorage {
@@ -40,6 +40,12 @@ export interface IStorage {
   getIncomeTypes(): Promise<IncomeType[]>;
   updateIncomeType(id: number, type: Partial<InsertIncomeType>): Promise<IncomeType | undefined>;
   deleteIncomeType(id: number): Promise<boolean>;
+
+  // Bill Types
+  createBillType(type: InsertBillType): Promise<BillType>;
+  getBillTypes(): Promise<BillType[]>;
+  updateBillType(id: number, type: Partial<InsertBillType>): Promise<BillType | undefined>;
+  deleteBillType(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -49,6 +55,7 @@ export class DatabaseStorage implements IStorage {
     if (!this.initialized) {
       try {
         await this.initializeDefaultCategories();
+        await this.initializeDefaultBillTypes();
         this.initialized = true;
       } catch (error) {
         console.error('Failed to initialize database:', error);
@@ -370,5 +377,55 @@ export class DatabaseStorage implements IStorage {
     }
     const result = await db.delete(incomeTypes).where(eq(incomeTypes.id, id));
     return (result.rowCount ?? 0) > 0;
+  }
+
+  // Bill Types methods
+  async createBillType(typeData: InsertBillType): Promise<BillType> {
+    const [type] = await db.insert(billTypes).values(typeData).returning();
+    return type;
+  }
+
+  async getBillTypes(): Promise<BillType[]> {
+    await this.initializeDefaultBillTypes();
+    return await db.select().from(billTypes).orderBy(billTypes.name);
+  }
+
+  async updateBillType(id: number, typeData: Partial<InsertBillType>): Promise<BillType | undefined> {
+    const [type] = await db.update(billTypes)
+      .set(typeData)
+      .where(eq(billTypes.id, id))
+      .returning();
+    return type || undefined;
+  }
+
+  async deleteBillType(id: number): Promise<boolean> {
+    const [type] = await db.select().from(billTypes).where(eq(billTypes.id, id));
+    if (!type || type.isDefault === "true") {
+      return false; // Cannot delete default types
+    }
+    const result = await db.delete(billTypes).where(eq(billTypes.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  private async initializeDefaultBillTypes() {
+    const existingTypes = await db.select().from(billTypes);
+    
+    if (existingTypes.length === 0) {
+      const defaultTypes = [
+        { name: 'electricite', isDefault: 'true' },
+        { name: 'gaz', isDefault: 'true' },
+        { name: 'eau', isDefault: 'true' },
+        { name: 'internet', isDefault: 'true' },
+        { name: 'telephone', isDefault: 'true' },
+        { name: 'assurance', isDefault: 'true' },
+        { name: 'abonnement', isDefault: 'true' },
+        { name: 'loyer', isDefault: 'true' },
+        { name: 'autre', isDefault: 'true' },
+      ];
+      
+      for (const type of defaultTypes) {
+        await db.insert(billTypes).values(type).onConflictDoNothing();
+      }
+    }
   }
 }

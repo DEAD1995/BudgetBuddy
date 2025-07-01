@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { type BillType } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +15,8 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency, getCurrentMonth } from "@/lib/utils";
-import { Trash2, Plus, PieChart } from "lucide-react";
+import { Trash2, Plus, PieChart, Settings } from "lucide-react";
+import { Link } from "wouter";
 
 interface BillForecast {
   type: string;
@@ -36,18 +39,10 @@ export function BillForecastSummary() {
   });
   const [isAddingForecast, setIsAddingForecast] = useState(false);
 
-  // Types de factures disponibles
-  const billTypes = [
-    'electricite',
-    'gaz',
-    'eau',
-    'internet',
-    'telephone',
-    'assurance',
-    'abonnement',
-    'loyer',
-    'autre'
-  ];
+  // Récupérer les types de factures depuis la base de données
+  const { data: billTypes } = useQuery<BillType[]>({
+    queryKey: ["/api/bill-types"],
+  });
 
   // Charger les prévisions depuis localStorage
   useEffect(() => {
@@ -137,14 +132,26 @@ export function BillForecastSummary() {
               <PieChart className="h-5 w-5 text-purple-600" />
               Prévisions de Factures - {currentMonth}/{currentYear}
             </CardTitle>
-            <Button
-              onClick={() => setIsAddingForecast(!isAddingForecast)}
-              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
-              size="sm"
-            >
-              <Plus className="h-4 w-4 mr-1" />
-              Ajouter
-            </Button>
+            <div className="flex items-center gap-2">
+              <Link href="/bill-types">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-purple-600 border-purple-600 hover:bg-purple-50"
+                >
+                  <Settings className="h-4 w-4 mr-1" />
+                  Gérer les types
+                </Button>
+              </Link>
+              <Button
+                onClick={() => setIsAddingForecast(!isAddingForecast)}
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+                size="sm"
+              >
+                <Plus className="h-4 w-4 mr-1" />
+                Ajouter
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent>
@@ -185,9 +192,9 @@ export function BillForecastSummary() {
                       <SelectValue placeholder="Choisir un type..." />
                     </SelectTrigger>
                     <SelectContent>
-                      {billTypes.map((type) => (
-                        <SelectItem key={type} value={type}>
-                          {type.charAt(0).toUpperCase() + type.slice(1)}
+                      {billTypes?.map((type) => (
+                        <SelectItem key={type.id} value={type.name}>
+                          {type.name.charAt(0).toUpperCase() + type.name.slice(1)}
                         </SelectItem>
                       ))}
                     </SelectContent>

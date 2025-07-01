@@ -602,6 +602,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bill Types routes
+  app.get("/api/bill-types", async (_req, res) => {
+    try {
+      const billTypes = await storage.getBillTypes();
+      res.json(billTypes);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des types de factures" });
+    }
+  });
+
+  app.post("/api/bill-types", async (req, res) => {
+    try {
+      const billType = await storage.createBillType(req.body);
+      res.json(billType);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la création du type de facture" });
+    }
+  });
+
+  app.put("/api/bill-types/:id", async (req, res) => {
+    try {
+      const billType = await storage.updateBillType(parseInt(req.params.id), req.body);
+      if (!billType) {
+        res.status(404).json({ message: "Type de facture introuvable" });
+        return;
+      }
+      res.json(billType);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la modification du type de facture" });
+    }
+  });
+
+  app.delete("/api/bill-types/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteBillType(parseInt(req.params.id));
+      if (!success) {
+        res.status(404).json({ message: "Type de facture introuvable ou non supprimable" });
+        return;
+      }
+      res.json({ message: "Type de facture supprimé" });
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la suppression du type de facture" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

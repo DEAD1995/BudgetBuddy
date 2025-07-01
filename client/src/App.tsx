@@ -12,6 +12,7 @@ import ExpenseCategories from "@/pages/expense-categories";
 import Forecasts from "@/pages/forecasts";
 import Bills from "@/pages/bills";
 import BillForecasts from "@/pages/bill-forecasts";
+import BillTypes from "@/pages/bill-types";
 import Income from "@/pages/income";
 import IncomeTypes from "@/pages/income-types";
 import Reports from "@/pages/reports";
@@ -30,6 +31,7 @@ function Router() {
           <Route path="/forecasts" component={Forecasts} />
           <Route path="/bills" component={Bills} />
           <Route path="/bill-forecasts" component={BillForecasts} />
+          <Route path="/bill-types" component={BillTypes} />
           <Route path="/income" component={Income} />
           <Route path="/income-types" component={IncomeTypes} />
           <Route path="/reports" component={Reports} />
