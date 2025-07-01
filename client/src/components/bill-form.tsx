@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { insertBillSchema, type InsertBill } from "@shared/schema";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { insertBillSchema, type InsertBill, type BillType } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getTodayDateString, getMaxDateString } from "@/lib/utils";
@@ -24,14 +24,14 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-const billTypes = [
-  { value: "recurrente", label: "Récurrente" },
-  { value: "ponctuelle", label: "Ponctuelle" },
-];
-
 export function BillForm() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Récupérer les types de factures depuis la base de données
+  const { data: billTypes } = useQuery<BillType[]>({
+    queryKey: ["/api/bill-types"],
+  });
 
   const form = useForm<InsertBill>({
     resolver: zodResolver(insertBillSchema),
@@ -94,9 +94,9 @@ export function BillForm() {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {billTypes.map((type) => (
-                      <SelectItem key={type.value} value={type.value}>
-                        {type.label}
+                    {billTypes?.map((type) => (
+                      <SelectItem key={type.id} value={type.name}>
+                        {type.name.charAt(0).toUpperCase() + type.name.slice(1)}
                       </SelectItem>
                     ))}
                   </SelectContent>
