@@ -15,7 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, Target } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Bills() {
   const { year: currentYear, month: currentMonth } = getCurrentMonth();
@@ -117,6 +118,18 @@ export default function Bills() {
       </div>
 
       <BillForm />
+
+      {/* Bouton Prévisions */}
+      <div className="mb-6 flex justify-center">
+        <Link href="/bill-forecasts">
+          <Button 
+            className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300"
+          >
+            <Target className="mr-2 h-5 w-5" />
+            Prévisions de Factures
+          </Button>
+        </Link>
+      </div>
 
       <Card>
         <CardHeader>
