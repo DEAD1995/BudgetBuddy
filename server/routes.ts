@@ -418,8 +418,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Check if it's an Excel serial number (numeric value like 45717)
             const excelSerialNumber = parseFloat(dateStr);
-            if (!isNaN(excelSerialNumber) && excelSerialNumber > 1 && excelSerialNumber < 100000) {
-              // Convert Excel serial number to JavaScript Date
+            if (!isNaN(excelSerialNumber) && excelSerialNumber > 1 && excelSerialNumber < 100000 && !dateStr.includes(' ')) {
+              // Convert Excel serial number to JavaScript Date (only if it's pure numeric, not text with spaces)
               // Excel epoch is January 1, 1900 (but Excel incorrectly treats 1900 as a leap year)
               const excelEpoch = new Date(1900, 0, 1);
               date = new Date(excelEpoch.getTime() + (excelSerialNumber - 2) * 24 * 60 * 60 * 1000);
