@@ -404,23 +404,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           // Validate and parse date format (supports DD-MM-YYYY and YYYY-MM-DD)
           if (expenseData.date) {
-            let date;
+            let date: Date | undefined;
             const dateStr = String(expenseData.date).trim();
             console.log(`Processing date: "${dateStr}"`);
             
+            // Check if it's an Excel serial number (numeric value like 45717)
+            const excelSerialNumber = parseFloat(dateStr);
+            if (!isNaN(excelSerialNumber) && excelSerialNumber > 1 && excelSerialNumber < 100000) {
+              // Convert Excel serial number to JavaScript Date
+              // Excel epoch is January 1, 1900 (but Excel incorrectly treats 1900 as a leap year)
+              const excelEpoch = new Date(1900, 0, 1);
+              date = new Date(excelEpoch.getTime() + (excelSerialNumber - 2) * 24 * 60 * 60 * 1000);
+              console.log(`Parsed Excel serial format: ${dateStr} -> ${date.toISOString()}`);
+            }
+            // Check for DD-MM-YY format (01-mars-25)
+            else if (dateStr.match(/^(\d{1,2})[-\/]([a-zA-Zàâäçéèêëïîôùûüÿñæœ]+)[-\/](\d{2})$/i)) {
+              const ddmmyyMatch = dateStr.match(/^(\d{1,2})[-\/]([a-zA-Zàâäçéèêëïîôùûüÿñæœ]+)[-\/](\d{2})$/i);
+              if (ddmmyyMatch) {
+                const day = parseInt(ddmmyyMatch[1], 10);
+                const monthName = ddmmyyMatch[2].toLowerCase();
+                let year = parseInt(ddmmyyMatch[3], 10);
+                
+                // Convert 2-digit year to 4-digit (assuming 20xx for years 00-99)
+                if (year < 100) {
+                  year = year < 50 ? 2000 + year : 1900 + year;
+                }
+                
+                const frenchMonths: Record<string, string> = {
+                  'janv.': '01', 'janvier': '01', 'jan': '01',
+                  'févr.': '02', 'février': '02', 'fev.': '02', 'fevrier': '02', 'feb': '02', 'mars': '03', 'mar': '03',
+                  'avr.': '04', 'avril': '04', 'apr': '04',
+                  'mai': '05', 'may': '05',
+                  'juin': '06', 'jun': '06',
+                  'juil.': '07', 'juillet': '07', 'jul': '07',
+                  'août': '08', 'aout': '08', 'aoû.': '08', 'aug': '08',
+                  'sept.': '09', 'septembre': '09', 'sep': '09',
+                  'oct.': '10', 'octobre': '10',
+                  'nov.': '11', 'novembre': '11',
+                  'déc.': '12', 'décembre': '12', 'dec': '12', 'decembre': '12'
+                };
+                
+                const month = frenchMonths[monthName];
+                if (month && day >= 1 && day <= 31 && year >= 1900 && year <= 2100) {
+                  date = new Date(year, parseInt(month) - 1, day);
+                  console.log(`Parsed DD-month-YY format: ${dateStr} -> ${date.toISOString()}`);
+                }
+              }
+            }
             // Check if it's DD-MM-YYYY or DD/MM/YYYY format
-            const ddmmyyyy = dateStr.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
-            if (ddmmyyyy) {
-              const day = parseInt(ddmmyyyy[1], 10);
-              const month = parseInt(ddmmyyyy[2], 10);
-              const year = parseInt(ddmmyyyy[3], 10);
-              
-              // Validate reasonable date ranges
-              if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && year <= 2100) {
-                date = new Date(year, month - 1, day); // JavaScript months are 0-indexed
-                console.log(`Parsed DD-MM-YYYY format: ${dateStr} -> ${date.toISOString()}`);
-              } else {
-                throw new Error(`Date invalide: ${expenseData.date}`);
+            else if (dateStr.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/)) {
+              const ddmmyyyy = dateStr.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+              if (ddmmyyyy) {
+                const day = parseInt(ddmmyyyy[1], 10);
+                const month = parseInt(ddmmyyyy[2], 10);
+                const year = parseInt(ddmmyyyy[3], 10);
+                
+                // Validate reasonable date ranges
+                if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && year <= 2100) {
+                  date = new Date(year, month - 1, day); // JavaScript months are 0-indexed
+                  console.log(`Parsed DD-MM-YYYY format: ${dateStr} -> ${date.toISOString()}`);
+                } else {
+                  throw new Error(`Date invalide: ${expenseData.date}`);
+                }
               }
             } else {
               // Try parsing French format dates (e.g., "1 févr. 2025", "23 janv. 2025")
@@ -461,10 +506,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
             }
             
-            if (!isNaN(date.getTime())) {
+            if (date && !isNaN(date.getTime())) {
               expenseData.date = date.toISOString().split('T')[0];
             } else {
-              throw new Error(`Date invalide: ${expenseData.date} (format supporté: DD-MM-YYYY, DD/MM/YYYY ou "1 févr. 2025")`);
+              throw new Error(`Date invalide: ${expenseData.date} (formats supportés: DD-MM-YYYY, DD/MM/YYYY, "01-mars-25" ou "1 févr. 2025")`);
             }
           } else {
             throw new Error('Date manquante');

@@ -246,7 +246,14 @@ export function ExcelImport() {
                 <div className="bg-gray-50 p-4 rounded-lg">
                   <p className="text-sm text-gray-600 mb-2">Colonnes requises:</p>
                   <ul className="text-sm space-y-1">
-                    <li><strong>date</strong> - Format: DD-MM-YYYY ou YYYY-MM-DD (ex: 20-06-2025 ou 2025-06-20) <span className="text-red-500">*</span></li>
+                    <li><strong>date</strong> - Formats acceptés: <span className="text-red-500">*</span>
+                      <ul className="ml-4 mt-1 text-xs text-gray-500">
+                        <li>• DD-MM-YYYY (ex: 20-06-2025)</li>
+                        <li>• DD/MM/YYYY (ex: 20/06/2025)</li>
+                        <li>• DD-mois-YY (ex: 01-mars-25)</li>
+                        <li>• Format Excel automatique</li>
+                      </ul>
+                    </li>
                     <li><strong>amount</strong> - Montant en FCFA (ex: 5000) <span className="text-red-500">*</span></li>
                     <li><strong>description</strong> - Description de la dépense <span className="text-gray-500">(optionnel)</span></li>
                     <li><strong>category</strong> - Catégorie (alimentation, transport, etc.) <span className="text-gray-500">(optionnel)</span></li>
