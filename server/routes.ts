@@ -333,6 +333,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       for (let i = 0; i < data.length; i++) {
         const row = data[i] as any;
+        
+        // Skip completely empty rows
+        const rowValues = Object.values(row).filter(val => val !== null && val !== undefined && String(val).trim() !== '');
+        if (rowValues.length === 0) {
+          console.log(`Skipping empty row ${i + 2}`);
+          continue;
+        }
+        
         try {
 
           
@@ -520,6 +528,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
           importedExpenses.push(expense);
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+          
+          // Get all possible date values for debugging
+          const allDateFields = Object.keys(row).filter(key => 
+            key.toLowerCase().includes('date') || 
+            key.toLowerCase().includes('jour') ||
+            key.toLowerCase().includes('day')
+          );
+          
+          // Get all possible amount values for debugging  
+          const allAmountFields = Object.keys(row).filter(key => 
+            key.toLowerCase().includes('amount') || 
+            key.toLowerCase().includes('montant') || 
+            key.toLowerCase().includes('prix') || 
+            key.toLowerCase().includes('cout')
+          );
+          
+          console.log(`Error on row ${i + 2}:`, {
+            error: errorMessage,
+            availableFields: Object.keys(row),
+            dateFields: allDateFields.map(key => ({ [key]: row[key] })),
+            amountFields: allAmountFields.map(key => ({ [key]: row[key] })),
+            rowData: row
+          });
+          
           errors.push({ 
             row: i + 2, // +2 because Excel rows start at 1 and we have a header row
             data: {
