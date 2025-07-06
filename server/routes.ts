@@ -361,6 +361,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
           } else {
             // Fallback to specific column names
             rawAmount = row.amount || row.montant || row.Montant || row.MONTANT || row.Amount || row.prix || row.Prix || row.cout || row.Cout;
+            
+            // If still no amount found, try to auto-detect by content
+            if (rawAmount === null || rawAmount === undefined) {
+              const allKeys = Object.keys(row);
+              // Look for numeric values that could be amounts
+              for (const key of allKeys) {
+                const value = row[key];
+                if (value && (
+                  (typeof value === 'number' && value > 0 && value < 1000000) ||
+                  (typeof value === 'string' && /^[\d\s,.']+$/.test(value.replace(/\s/g, '')))
+                )) {
+                  // Skip if this looks like a date
+                  if (!(typeof value === 'number' && value > 40000 && value < 50000)) {
+                    rawAmount = value;
+                    console.log(`Auto-detected amount column: ${key} = ${value}`);
+                    break;
+                  }
+                }
+              }
+            }
           }
           
           let processedAmount = '0';
@@ -389,7 +409,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             throw new Error('Montant manquant ou invalide');
           }
 
-          // Process date more carefully - check all possible column names
+          // Process date more carefully - check all possible column names and positions
           let rawDate = null;
           const dateKeys = Object.keys(row).filter(key => 
             key.toLowerCase().includes('date') || 
@@ -400,14 +420,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (dateKeys.length > 0) {
             rawDate = row[dateKeys[0]];
           } else {
+            // Try standard column names
             rawDate = row.date || row.Date || row.DATE;
+            
+            // If still no date found, try to detect by position or content
+            if (!rawDate) {
+              const allKeys = Object.keys(row);
+              // Try first column that looks like a date (contains numbers or date-like patterns)
+              for (const key of allKeys) {
+                const value = row[key];
+                if (value && (
+                  (typeof value === 'number' && value > 40000 && value < 50000) || // Excel date serial
+                  (typeof value === 'string' && (
+                    /\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}/.test(value) ||
+                    /\d{1,2}\s+[a-zA-Zàâäçéèêëïîôùûüÿñæœ]+\.?\s+\d{4}/.test(value)
+                  ))
+                )) {
+                  rawDate = value;
+                  console.log(`Auto-detected date column: ${key} = ${value}`);
+                  break;
+                }
+              }
+            }
+          }
+
+          // Auto-detect description and category
+          let description = row.description || row.Description || row.DESCRIPTION;
+          let category = row.category || row.categorie || row.Category || row.Categorie;
+          
+          if (!description || !category) {
+            const allKeys = Object.keys(row);
+            const usedKeys = new Set();
+            
+            // Mark already used keys
+            if (rawDate !== null) {
+              for (const key of allKeys) {
+                if (row[key] === rawDate) {
+                  usedKeys.add(key);
+                  break;
+                }
+              }
+            }
+            if (rawAmount !== null) {
+              for (const key of allKeys) {
+                if (row[key] === rawAmount) {
+                  usedKeys.add(key);
+                  break;
+                }
+              }
+            }
+            
+            // Find remaining text columns for description and category
+            const textColumns = allKeys.filter(key => {
+              const value = row[key];
+              return !usedKeys.has(key) && value && typeof value === 'string' && value.trim() !== '';
+            });
+            
+            if (!description && textColumns.length > 0) {
+              description = row[textColumns[0]];
+              console.log(`Auto-detected description column: ${textColumns[0]} = ${description}`);
+            }
+            
+            if (!category && textColumns.length > 1) {
+              category = row[textColumns[1]];
+              console.log(`Auto-detected category column: ${textColumns[1]} = ${category}`);
+            }
           }
 
           const expenseData = {
             date: rawDate,
             amount: processedAmount,
-            description: row.description || row.Description || row.DESCRIPTION || 'Dépense importée',
-            category: row.category || row.categorie || row.Category || row.Categorie || 'autres',
+            description: description || 'Dépense importée',
+            category: category || 'autres',
           };
 
           // Validate and parse date format (supports DD-MM-YYYY and YYYY-MM-DD)
