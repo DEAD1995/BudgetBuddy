@@ -406,6 +406,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (expenseData.date) {
             let date;
             const dateStr = String(expenseData.date).trim();
+            console.log(`Processing date: "${dateStr}"`);
             
             // Check if it's DD-MM-YYYY or DD/MM/YYYY format
             const ddmmyyyy = dateStr.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
@@ -417,26 +418,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // Validate reasonable date ranges
               if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && year <= 2100) {
                 date = new Date(year, month - 1, day); // JavaScript months are 0-indexed
+                console.log(`Parsed DD-MM-YYYY format: ${dateStr} -> ${date.toISOString()}`);
               } else {
                 throw new Error(`Date invalide: ${expenseData.date}`);
               }
             } else {
-              // Try parsing French format dates (e.g., "23 janv. 2025")
+              // Try parsing French format dates (e.g., "1 févr. 2025", "23 janv. 2025")
               const frenchMonths: Record<string, string> = {
-                'janv.': '01', 'févr.': '02', 'mars': '03', 'avr.': '04',
-                'mai': '05', 'juin': '06', 'juil.': '07', 'août': '08',
-                'sept.': '09', 'oct.': '10', 'nov.': '11', 'déc.': '12'
+                'janv.': '01', 'janvier': '01',
+                'févr.': '02', 'février': '02', 'fev.': '02', 'fevrier': '02',
+                'mars': '03', 'mar.': '03',
+                'avr.': '04', 'avril': '04',
+                'mai': '05',
+                'juin': '06', 'jun.': '06',
+                'juil.': '07', 'juillet': '07',
+                'août': '08', 'aout': '08', 'aoû.': '08',
+                'sept.': '09', 'septembre': '09', 'sep.': '09',
+                'oct.': '10', 'octobre': '10',
+                'nov.': '11', 'novembre': '11',
+                'déc.': '12', 'décembre': '12', 'dec.': '12', 'decembre': '12'
               };
               
-              const frenchDateMatch = dateStr.match(/^(\d{1,2})\s+(\w+\.?)\s+(\d{4})$/);
+              // More flexible regex to handle various formats
+              const frenchDateMatch = dateStr.match(/^(\d{1,2})\s+([a-zA-Zàâäçéèêëïîôùûüÿñæœ]+\.?)\s+(\d{4})$/i);
               if (frenchDateMatch) {
                 const day = parseInt(frenchDateMatch[1], 10);
-                const monthName = frenchDateMatch[2];
+                const monthName = frenchDateMatch[2].toLowerCase();
                 const year = parseInt(frenchDateMatch[3], 10);
                 const month = frenchMonths[monthName];
                 
                 if (month && day >= 1 && day <= 31 && year >= 1900 && year <= 2100) {
                   date = new Date(year, parseInt(month) - 1, day);
+                  console.log(`Parsed French format: ${dateStr} -> ${date.toISOString()}`);
+                } else {
+                  console.log(`Failed to parse French date: ${dateStr}, month: ${monthName}, found: ${month}`);
                 }
               }
               
@@ -449,7 +464,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             if (!isNaN(date.getTime())) {
               expenseData.date = date.toISOString().split('T')[0];
             } else {
-              throw new Error(`Date invalide: ${expenseData.date}`);
+              throw new Error(`Date invalide: ${expenseData.date} (format supporté: DD-MM-YYYY, DD/MM/YYYY ou "1 févr. 2025")`);
             }
           } else {
             throw new Error('Date manquante');
