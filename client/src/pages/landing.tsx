@@ -53,10 +53,12 @@ export default function Landing() {
     onSuccess: () => {
       toast({
         title: "Connexion réussie",
-        description: "Vous êtes maintenant connecté.",
+        description: "Redirection en cours...",
       });
-      // Force a page reload to ensure authentication state is updated
-      window.location.href = '/';
+      // Small delay to show the toast, then redirect
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 500);
     },
     onError: (error: Error) => {
       toast({
@@ -75,10 +77,12 @@ export default function Landing() {
     onSuccess: () => {
       toast({
         title: "Inscription réussie",
-        description: "Votre compte a été créé avec succès.",
+        description: "Redirection en cours...",
       });
-      // Force a page reload to ensure authentication state is updated
-      window.location.href = '/';
+      // Small delay to show the toast, then redirect
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 500);
     },
     onError: (error: Error) => {
       toast({
