@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentMonth, getMonthName, formatCurrency } from "@/lib/utils";
-import { type MonthlyStats, type Transaction, type CategoryBreakdown } from "@shared/schema";
+import { type MonthlyStats, type Transaction } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   Select,
@@ -10,8 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ExpenseChart } from "@/components/charts/expense-chart";
-import { TrendChart } from "@/components/charts/trend-chart";
 import { MonthlyComparisonChart } from "@/components/charts/monthly-comparison-chart";
 import { ArrowUp, ArrowDown, TrendingUp, BarChart3 } from "lucide-react";
 
@@ -28,9 +26,7 @@ export default function Dashboard() {
     queryKey: [`/api/transactions/${selectedYear}/${selectedMonth}`],
   });
 
-  const { data: categoryData } = useQuery<CategoryBreakdown[]>({
-    queryKey: [`/api/categories/${selectedYear}/${selectedMonth}`],
-  });
+
 
   // Fetch data for all 12 months of the selected year for comparison chart
 
@@ -258,22 +254,13 @@ export default function Dashboard() {
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <div className="mb-8">
         <Card>
           <CardHeader>
             <CardTitle>Comparaison Revenus vs Dépenses - {selectedYear}</CardTitle>
           </CardHeader>
           <CardContent>
             <MonthlyComparisonChart data={monthlyComparisonData} />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Répartition des Dépenses</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ExpenseChart data={categoryData || []} />
           </CardContent>
         </Card>
       </div>
