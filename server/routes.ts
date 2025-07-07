@@ -3,14 +3,10 @@ import { createServer, type Server } from "http";
 import * as XLSX from "xlsx";
 import { storage } from "./storage";
 import { insertExpenseSchema, insertBillSchema, insertIncomeSchema, insertExpenseCategorySchema, insertIncomeTypeSchema } from "@shared/schema";
-import { setupAuth, requireAuth } from "./auth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
-  setupAuth(app);
-
-  // Expenses routes (protected)
-  app.get("/api/expenses", requireAuth, async (req, res) => {
+  // Expenses routes
+  app.get("/api/expenses", async (req, res) => {
     try {
       const expenses = await storage.getExpenses();
       res.json(expenses);
