@@ -1,7 +1,11 @@
-import { expenses, bills, income, expenseCategories, incomeTypes, billTypes, type Expense, type Bill, type Income, type ExpenseCategory, type IncomeType, type BillType, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type InsertIncomeType, type InsertBillType, type Transaction, type MonthlyStats, type CategoryBreakdown } from "@shared/schema";
+import { expenses, bills, income, expenseCategories, incomeTypes, billTypes, users, type Expense, type Bill, type Income, type ExpenseCategory, type IncomeType, type BillType, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type InsertIncomeType, type InsertBillType, type Transaction, type MonthlyStats, type CategoryBreakdown, type User, type UpsertUser } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
 export interface IStorage {
+  // User operations (mandatory for Replit Auth)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
   // Expenses
   createExpense(expense: InsertExpense): Promise<Expense>;
   getExpenses(): Promise<Expense[]>;
@@ -107,6 +111,27 @@ export class DatabaseStorage implements IStorage {
       console.error('Error initializing default income types:', error);
       // Don't throw here - allow the app to continue even if types can't be initialized
     }
+  }
+
+  // User operations (mandatory for Replit Auth)
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
   }
 
   async createExpense(expenseData: InsertExpense): Promise<Expense> {
