@@ -84,6 +84,10 @@ export function MonthlyComparisonChart({ data }: MonthlyComparisonChartProps) {
         x: {
           grid: {
             display: false,
+          },
+          ticks: {
+            maxRotation: 45,
+            minRotation: 0
           }
         }
       },
@@ -103,7 +107,7 @@ export function MonthlyComparisonChart({ data }: MonthlyComparisonChartProps) {
   }
 
   return (
-    <div className="h-64">
+    <div className="h-80">
       <Bar {...config} />
     </div>
   );

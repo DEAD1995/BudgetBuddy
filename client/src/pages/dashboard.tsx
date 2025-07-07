@@ -32,76 +32,107 @@ export default function Dashboard() {
     queryKey: [`/api/categories/${selectedYear}/${selectedMonth}`],
   });
 
-  // Fetch data for the last 6 months for comparison chart
-  const monthsToFetch = [];
-  for (let i = 5; i >= 0; i--) {
-    let month = selectedMonth - i;
-    let year = selectedYear;
-    if (month <= 0) {
-      month += 12;
-      year -= 1;
-    }
-    monthsToFetch.push({ year, month });
-  }
+  // Fetch data for all 12 months of the selected year for comparison chart
 
-  // Fixed order queries to avoid hook ordering issues
-  const month1 = monthsToFetch[0];
-  const month2 = monthsToFetch[1];
-  const month3 = monthsToFetch[2];
-  const month4 = monthsToFetch[3];
-  const month5 = monthsToFetch[4];
-  const month6 = monthsToFetch[5];
-
+  // Fixed order queries for all 12 months to avoid hook ordering issues
   const { data: stats1 } = useQuery<MonthlyStats>({
-    queryKey: [`/api/stats/${month1.year}/${month1.month}`],
+    queryKey: [`/api/stats/${selectedYear}/1`],
   });
   const { data: stats2 } = useQuery<MonthlyStats>({
-    queryKey: [`/api/stats/${month2.year}/${month2.month}`],
+    queryKey: [`/api/stats/${selectedYear}/2`],
   });
   const { data: stats3 } = useQuery<MonthlyStats>({
-    queryKey: [`/api/stats/${month3.year}/${month3.month}`],
+    queryKey: [`/api/stats/${selectedYear}/3`],
   });
   const { data: stats4 } = useQuery<MonthlyStats>({
-    queryKey: [`/api/stats/${month4.year}/${month4.month}`],
+    queryKey: [`/api/stats/${selectedYear}/4`],
   });
   const { data: stats5 } = useQuery<MonthlyStats>({
-    queryKey: [`/api/stats/${month5.year}/${month5.month}`],
+    queryKey: [`/api/stats/${selectedYear}/5`],
   });
   const { data: stats6 } = useQuery<MonthlyStats>({
-    queryKey: [`/api/stats/${month6.year}/${month6.month}`],
+    queryKey: [`/api/stats/${selectedYear}/6`],
+  });
+  const { data: stats7 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${selectedYear}/7`],
+  });
+  const { data: stats8 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${selectedYear}/8`],
+  });
+  const { data: stats9 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${selectedYear}/9`],
+  });
+  const { data: stats10 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${selectedYear}/10`],
+  });
+  const { data: stats11 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${selectedYear}/11`],
+  });
+  const { data: stats12 } = useQuery<MonthlyStats>({
+    queryKey: [`/api/stats/${selectedYear}/12`],
   });
 
-  // Prepare data for monthly comparison chart
+  // Prepare data for monthly comparison chart (12 months)
   const monthlyComparisonData = [
     {
-      month: `${getMonthName(month1.month).substring(0, 3)} ${month1.year}`,
+      month: `${getMonthName(1).substring(0, 3)}`,
       income: stats1?.totalIncome || 0,
       expenses: (stats1?.totalExpenses || 0) + (stats1?.totalBills || 0),
     },
     {
-      month: `${getMonthName(month2.month).substring(0, 3)} ${month2.year}`,
+      month: `${getMonthName(2).substring(0, 3)}`,
       income: stats2?.totalIncome || 0,
       expenses: (stats2?.totalExpenses || 0) + (stats2?.totalBills || 0),
     },
     {
-      month: `${getMonthName(month3.month).substring(0, 3)} ${month3.year}`,
+      month: `${getMonthName(3).substring(0, 3)}`,
       income: stats3?.totalIncome || 0,
       expenses: (stats3?.totalExpenses || 0) + (stats3?.totalBills || 0),
     },
     {
-      month: `${getMonthName(month4.month).substring(0, 3)} ${month4.year}`,
+      month: `${getMonthName(4).substring(0, 3)}`,
       income: stats4?.totalIncome || 0,
       expenses: (stats4?.totalExpenses || 0) + (stats4?.totalBills || 0),
     },
     {
-      month: `${getMonthName(month5.month).substring(0, 3)} ${month5.year}`,
+      month: `${getMonthName(5).substring(0, 3)}`,
       income: stats5?.totalIncome || 0,
       expenses: (stats5?.totalExpenses || 0) + (stats5?.totalBills || 0),
     },
     {
-      month: `${getMonthName(month6.month).substring(0, 3)} ${month6.year}`,
+      month: `${getMonthName(6).substring(0, 3)}`,
       income: stats6?.totalIncome || 0,
       expenses: (stats6?.totalExpenses || 0) + (stats6?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(7).substring(0, 3)}`,
+      income: stats7?.totalIncome || 0,
+      expenses: (stats7?.totalExpenses || 0) + (stats7?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(8).substring(0, 3)}`,
+      income: stats8?.totalIncome || 0,
+      expenses: (stats8?.totalExpenses || 0) + (stats8?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(9).substring(0, 3)}`,
+      income: stats9?.totalIncome || 0,
+      expenses: (stats9?.totalExpenses || 0) + (stats9?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(10).substring(0, 3)}`,
+      income: stats10?.totalIncome || 0,
+      expenses: (stats10?.totalExpenses || 0) + (stats10?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(11).substring(0, 3)}`,
+      income: stats11?.totalIncome || 0,
+      expenses: (stats11?.totalExpenses || 0) + (stats11?.totalBills || 0),
+    },
+    {
+      month: `${getMonthName(12).substring(0, 3)}`,
+      income: stats12?.totalIncome || 0,
+      expenses: (stats12?.totalExpenses || 0) + (stats12?.totalBills || 0),
     },
   ];
 
@@ -230,7 +261,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
         <Card>
           <CardHeader>
-            <CardTitle>Comparaison Revenus vs Dépenses</CardTitle>
+            <CardTitle>Comparaison Revenus vs Dépenses - {selectedYear}</CardTitle>
           </CardHeader>
           <CardContent>
             <MonthlyComparisonChart data={monthlyComparisonData} />
