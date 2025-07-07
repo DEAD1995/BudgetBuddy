@@ -55,11 +55,8 @@ export default function Landing() {
         title: "Connexion réussie",
         description: "Vous êtes maintenant connecté.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      // Give some time for the query to update before redirecting
-      setTimeout(() => {
-        setLocation('/');
-      }, 100);
+      // Force a page reload to ensure authentication state is updated
+      window.location.href = '/';
     },
     onError: (error: Error) => {
       toast({
@@ -80,11 +77,8 @@ export default function Landing() {
         title: "Inscription réussie",
         description: "Votre compte a été créé avec succès.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      // Give some time for the query to update before redirecting
-      setTimeout(() => {
-        setLocation('/');
-      }, 100);
+      // Force a page reload to ensure authentication state is updated
+      window.location.href = '/';
     },
     onError: (error: Error) => {
       toast({
