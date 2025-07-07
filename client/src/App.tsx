@@ -39,6 +39,7 @@ function Router() {
 
   return (
     <Switch>
+      <Route path="/auth" component={Landing} />
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertUserSchema } from "@shared/schema";
 import { z } from "zod";
+import { useLocation } from "wouter";
 
 const loginSchema = z.object({
   email: z.string().email("Email invalide"),
@@ -23,6 +24,8 @@ type RegisterData = z.infer<typeof insertUserSchema>;
 
 export default function Landing() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const [activeTab, setActiveTab] = useState("login");
   
   const loginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
@@ -48,8 +51,15 @@ export default function Landing() {
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
-      window.location.reload();
+      toast({
+        title: "Connexion réussie",
+        description: "Vous êtes maintenant connecté.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      // Give some time for the query to update before redirecting
+      setTimeout(() => {
+        setLocation('/');
+      }, 100);
     },
     onError: (error: Error) => {
       toast({
@@ -66,8 +76,15 @@ export default function Landing() {
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
-      window.location.reload();
+      toast({
+        title: "Inscription réussie",
+        description: "Votre compte a été créé avec succès.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      // Give some time for the query to update before redirecting
+      setTimeout(() => {
+        setLocation('/');
+      }, 100);
     },
     onError: (error: Error) => {
       toast({
