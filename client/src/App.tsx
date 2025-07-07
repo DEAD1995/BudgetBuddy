@@ -24,7 +24,7 @@ function Router() {
   return (
     <div className="min-h-screen flex bg-gray-50">
       <Sidebar />
-      <main className="flex-1 ml-64">
+      <main className="flex-1" id="main-content" style={{ marginLeft: '256px', transition: 'margin-left 0.3s ease' }}>
         <Switch>
           <Route path="/" component={Dashboard} />
           <Route path="/expenses" component={Expenses} />

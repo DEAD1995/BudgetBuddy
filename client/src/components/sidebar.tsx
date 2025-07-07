@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { 
@@ -7,7 +8,9 @@ import {
   TrendingUp, 
   PieChart, 
   History,
-  Wallet
+  Wallet,
+  Menu,
+  ChevronLeft
 } from "lucide-react";
 
 const navigation = [
@@ -21,14 +24,45 @@ const navigation = [
 
 export function Sidebar() {
   const [location] = useLocation();
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  const toggleSidebar = () => {
+    setIsCollapsed(!isCollapsed);
+    
+    // Adjust main content margin
+    const mainContent = document.getElementById('main-content');
+    if (mainContent) {
+      if (!isCollapsed) {
+        mainContent.style.marginLeft = '64px';
+      } else {
+        mainContent.style.marginLeft = '256px';
+      }
+    }
+  };
 
   return (
-    <aside className="w-64 bg-white shadow-lg fixed h-full z-10">
-      <div className="p-6 border-b border-gray-200">
-        <h1 className="text-xl font-bold text-gray-900 flex items-center">
-          <Wallet className="mr-2 h-6 w-6 text-primary" />
-          Budget Personnel
-        </h1>
+    <aside className={cn(
+      "bg-white shadow-lg fixed h-full z-10 transition-all duration-300",
+      isCollapsed ? "w-16" : "w-64"
+    )}>
+      <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+        {!isCollapsed && (
+          <h1 className="text-xl font-bold text-gray-900 flex items-center">
+            <Wallet className="mr-2 h-6 w-6 text-primary" />
+            Budget Personnel
+          </h1>
+        )}
+        <button
+          onClick={toggleSidebar}
+          className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+          title={isCollapsed ? "Étendre le menu" : "Réduire le menu"}
+        >
+          {isCollapsed ? (
+            <Menu className="h-5 w-5 text-gray-600" />
+          ) : (
+            <ChevronLeft className="h-5 w-5 text-gray-600" />
+          )}
+        </button>
       </div>
       <nav className="mt-6">
         <ul className="space-y-2 px-4">
@@ -40,11 +74,13 @@ export function Sidebar() {
                   <div
                     className={cn(
                       "flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer",
-                      isActive && "bg-blue-50 text-primary font-semibold"
+                      isActive && "bg-blue-50 text-primary font-semibold",
+                      isCollapsed && "justify-center"
                     )}
+                    title={isCollapsed ? item.name : undefined}
                   >
-                    <item.icon className="w-5 h-5 mr-3" />
-                    {item.name}
+                    <item.icon className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
+                    {!isCollapsed && item.name}
                   </div>
                 </Link>
               </li>
