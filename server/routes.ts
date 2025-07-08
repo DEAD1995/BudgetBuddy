@@ -2,7 +2,7 @@ import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import * as XLSX from "xlsx";
 import { storage } from "./storage";
-import { insertExpenseSchema, insertBillSchema, insertIncomeSchema, insertExpenseCategorySchema, insertIncomeTypeSchema, loginSchema, type LoginData } from "@shared/schema";
+import { insertExpenseSchema, insertBillSchema, insertIncomeSchema, insertExpenseCategorySchema, insertIncomeTypeSchema, loginSchema, registerSchema, type LoginData, type RegisterData } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { users } from "@shared/schema";
@@ -829,6 +829,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Authentication routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const { email, password, firstName, lastName } = registerSchema.parse(req.body);
+      
+      // Check if user already exists
+      const [existingUser] = await db.select().from(users).where(eq(users.email, email));
+      
+      if (existingUser) {
+        return res.status(400).json({ message: "Un utilisateur avec cet email existe déjà" });
+      }
+
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
+      
+      // Generate unique ID
+      const userId = Date.now().toString();
+      
+      // Create user
+      const [newUser] = await db.insert(users).values({
+        id: userId,
+        email,
+        password: hashedPassword,
+        firstName,
+        lastName,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }).returning();
+      
+      // Store user in session
+      req.session.userId = newUser.id;
+      
+      res.json({ 
+        success: true, 
+        user: { 
+          id: newUser.id, 
+          email: newUser.email, 
+          firstName: newUser.firstName,
+          lastName: newUser.lastName 
+        } 
+      });
+    } catch (error) {
+      res.status(400).json({ message: "Données d'inscription invalides" });
+    }
+  });
+
   app.post("/api/auth/login", async (req, res) => {
     try {
       const { email, password } = loginSchema.parse(req.body);

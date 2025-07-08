@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Sidebar } from "@/components/sidebar";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
-import Login from "@/pages/login";
+import AuthWrapper from "@/components/auth-wrapper";
 import { Loader2 } from "lucide-react";
 
 // Pages
@@ -60,7 +60,7 @@ function Router() {
   }
 
   if (!isAuthenticated) {
-    return <Login onLoginSuccess={() => window.location.reload()} />;
+    return <AuthWrapper onAuthSuccess={() => window.location.reload()} />;
   }
 
   return <AuthenticatedApp />;
