@@ -150,19 +150,19 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="p-8">
-      <div className="mb-8">
-        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+    <div className="space-y-6">
+      <div>
+        <div className="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:items-center sm:space-y-0">
           <div>
-            <h2 className="text-3xl font-bold text-gray-900">Tableau de Bord</h2>
-            <p className="text-gray-600 mt-2">
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Tableau de Bord</h2>
+            <p className="text-gray-600 mt-2 text-sm sm:text-base">
               Vue d'ensemble de vos finances pour{" "}
               <span className="font-semibold">{getMonthName(selectedMonth)} {selectedYear}</span>
             </p>
           </div>
-          <div className="flex gap-4">
+          <div className="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-4">
             <Select value={selectedMonth.toString()} onValueChange={(value) => setSelectedMonth(parseInt(value))}>
-              <SelectTrigger className="w-[140px]">
+              <SelectTrigger className="w-full sm:w-[140px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -181,7 +181,7 @@ export default function Dashboard() {
               </SelectContent>
             </Select>
             <Select value={selectedYear.toString()} onValueChange={(value) => setSelectedYear(parseInt(value))}>
-              <SelectTrigger className="w-[100px]">
+              <SelectTrigger className="w-full sm:w-[100px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -195,75 +195,75 @@ export default function Dashboard() {
       </div>
 
       {/* Monthly Overview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
         <Card className="border-l-4 border-l-success">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Revenus du Mois</p>
-                <p className="text-2xl font-bold text-success">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Revenus du Mois</p>
+                <p className="text-xl sm:text-2xl font-bold text-success truncate">
                   {formatCurrency(stats?.totalIncome || 0)}
                 </p>
               </div>
-              <ArrowUp className="h-8 w-8 text-success" />
+              <ArrowUp className="h-6 w-6 sm:h-8 sm:w-8 text-success flex-shrink-0" />
             </div>
           </CardContent>
         </Card>
 
         <Card className="border-l-4 border-l-destructive">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Dépenses du Mois</p>
-                <p className="text-2xl font-bold text-destructive">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Dépenses du Mois</p>
+                <p className="text-xl sm:text-2xl font-bold text-destructive truncate">
                   {formatCurrency((stats?.totalExpenses || 0) + (stats?.totalBills || 0))}
                 </p>
               </div>
-              <ArrowDown className="h-8 w-8 text-destructive" />
+              <ArrowDown className="h-6 w-6 sm:h-8 sm:w-8 text-destructive flex-shrink-0" />
             </div>
           </CardContent>
         </Card>
 
         <Card className="border-l-4 border-l-primary">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Solde Mensuel</p>
-                <p className={`text-2xl font-bold ${(stats?.balance || 0) >= 0 ? 'text-success' : 'text-destructive'}`}>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Solde Mensuel</p>
+                <p className={`text-xl sm:text-2xl font-bold truncate ${(stats?.balance || 0) >= 0 ? 'text-success' : 'text-destructive'}`}>
                   {formatCurrency(stats?.balance || 0)}
                 </p>
               </div>
-              <TrendingUp className="h-8 w-8 text-primary" />
+              <TrendingUp className="h-6 w-6 sm:h-8 sm:w-8 text-primary flex-shrink-0" />
             </div>
           </CardContent>
         </Card>
 
         <Card className="border-l-4 border-l-warning">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Transactions</p>
-                <p className="text-2xl font-bold text-warning">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Transactions</p>
+                <p className="text-xl sm:text-2xl font-bold text-warning">
                   {stats?.transactionCount || 0}
                 </p>
               </div>
-              <BarChart3 className="h-8 w-8 text-warning" />
+              <BarChart3 className="h-6 w-6 sm:h-8 sm:w-8 text-warning flex-shrink-0" />
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Charts Row */}
-      <div className="mb-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>Comparaison Revenus vs Dépenses - {selectedYear}</CardTitle>
-          </CardHeader>
-          <CardContent>
+      <Card className="mb-6">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-lg sm:text-xl">Comparaison Revenus vs Dépenses - {selectedYear}</CardTitle>
+        </CardHeader>
+        <CardContent className="p-4 sm:p-6">
+          <div className="h-64 sm:h-80">
             <MonthlyComparisonChart data={monthlyComparisonData} />
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Recent Transactions */}
       <Card>

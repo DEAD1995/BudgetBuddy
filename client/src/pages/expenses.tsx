@@ -104,7 +104,7 @@ function CategoryMonthlyExpensesSummary({ selectedYear, category }: { selectedYe
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {months.map((month) => (
             <CategoryMonthCard 
               key={month} 
@@ -256,23 +256,23 @@ export default function Expenses() {
   }
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="space-y-6">
+      <div className="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:items-start sm:space-y-0">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Gestion des Dépenses</h2>
-          <p className="text-gray-600 mt-2">Enregistrez vos dépenses quotidiennes</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Gestion des Dépenses</h2>
+          <p className="text-gray-600 mt-2 text-sm sm:text-base">Enregistrez vos dépenses quotidiennes</p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap gap-2 sm:gap-4">
           <Link href="/expense-categories">
-            <Button variant="outline" className="gap-2">
-              <Settings className="h-4 w-4" />
-              Gérer les catégories
+            <Button variant="outline" size="sm" className="gap-2 text-xs sm:text-sm">
+              <Settings className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">Gérer les</span> Catégories
             </Button>
           </Link>
           <Link href="/expense-forecasts">
-            <Button className="gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0">
-              <Target className="h-4 w-4" />
-              Prévisions de Dépenses
+            <Button size="sm" className="gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0 text-xs sm:text-sm">
+              <Target className="h-3 w-3 sm:h-4 sm:w-4" />
+              Prévisions
             </Button>
           </Link>
           <ExcelImport />
@@ -289,12 +289,12 @@ export default function Expenses() {
       />
 
       <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle>Dépenses de {selectedMonth}/{selectedYear}</CardTitle>
-            <div className="flex items-center space-x-4">
+        <CardHeader className="pb-4">
+          <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
+            <CardTitle className="text-lg sm:text-xl">Dépenses de {selectedMonth}/{selectedYear}</CardTitle>
+            <div className="flex flex-wrap gap-2 sm:gap-4">
               <Select value={String(selectedYear)} onValueChange={(value) => setSelectedYear(Number(value))}>
-                <SelectTrigger className="w-24">
+                <SelectTrigger className="w-20 sm:w-24">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -305,7 +305,7 @@ export default function Expenses() {
               </Select>
               
               <Select value={String(selectedMonth)} onValueChange={(value) => setSelectedMonth(Number(value))}>
-                <SelectTrigger className="w-32">
+                <SelectTrigger className="w-24 sm:w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -325,7 +325,7 @@ export default function Expenses() {
               </Select>
               
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="w-full sm:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -349,7 +349,52 @@ export default function Expenses() {
               {categoryFilter !== "all" ? "Aucune dépense dans cette catégorie" : "Aucune dépense ce mois-ci"}
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            {/* Mobile Cards View */}
+            <div className="block sm:hidden space-y-3">
+              {filteredExpenses.map((expense) => (
+                <div key={expense.id} className="border border-gray-200 rounded-lg p-4 bg-white">
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="flex-1">
+                      <p className="font-medium text-gray-900 text-sm">{expense.description}</p>
+                      <p className="text-xs text-gray-500">{formatDate(expense.date)}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-destructive">
+                        {formatCurrency(parseFloat(expense.amount))}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                      {expense.category.charAt(0).toUpperCase() + expense.category.slice(1)}
+                    </span>
+                    <div className="flex space-x-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0 text-gray-500 hover:text-primary"
+                        onClick={() => handleEdit(expense)}
+                      >
+                        <Edit className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0 text-gray-500 hover:text-destructive"
+                        onClick={() => handleDelete(expense.id)}
+                        disabled={deleteExpenseMutation.isPending}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-gray-200">
@@ -401,6 +446,7 @@ export default function Expenses() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </CardContent>
       </Card>

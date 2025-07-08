@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Sidebar } from "@/components/sidebar";
+import { MobileNav } from "@/components/mobile-nav";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import AuthWrapper from "@/components/auth-wrapper";
 import { Loader2 } from "lucide-react";
@@ -25,24 +26,32 @@ import NotFound from "@/pages/not-found";
 
 function AuthenticatedApp() {
   return (
-    <div className="min-h-screen flex bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
+      {/* Desktop Sidebar */}
       <Sidebar />
-      <main className="flex-1" id="main-content" style={{ marginLeft: '256px', transition: 'margin-left 0.3s ease' }}>
-        <Switch>
-          <Route path="/" component={Dashboard} />
-          <Route path="/expenses" component={Expenses} />
-          <Route path="/expense-categories" component={ExpenseCategories} />
-          <Route path="/forecasts" component={Forecasts} />
-          <Route path="/expense-forecasts" component={ExpenseForecasts} />
-          <Route path="/bills" component={Bills} />
-          <Route path="/bill-forecasts" component={BillForecasts} />
-          <Route path="/bill-types" component={BillTypes} />
-          <Route path="/income" component={Income} />
-          <Route path="/income-types" component={IncomeTypes} />
-          <Route path="/reports" component={Reports} />
-          <Route path="/history" component={History} />
-          <Route component={NotFound} />
-        </Switch>
+      
+      {/* Mobile Navigation */}
+      <MobileNav />
+      
+      {/* Main Content */}
+      <main className="lg:ml-64 pt-16 lg:pt-0 pb-20 lg:pb-0">
+        <div className="container mx-auto px-4 py-6 lg:px-6 lg:py-8">
+          <Switch>
+            <Route path="/" component={Dashboard} />
+            <Route path="/expenses" component={Expenses} />
+            <Route path="/expense-categories" component={ExpenseCategories} />
+            <Route path="/forecasts" component={Forecasts} />
+            <Route path="/expense-forecasts" component={ExpenseForecasts} />
+            <Route path="/bills" component={Bills} />
+            <Route path="/bill-forecasts" component={BillForecasts} />
+            <Route path="/bill-types" component={BillTypes} />
+            <Route path="/income" component={Income} />
+            <Route path="/income-types" component={IncomeTypes} />
+            <Route path="/reports" component={Reports} />
+            <Route path="/history" component={History} />
+            <Route component={NotFound} />
+          </Switch>
+        </div>
       </main>
     </div>
   );

@@ -35,21 +35,11 @@ export function Sidebar() {
 
   const toggleSidebar = () => {
     setIsCollapsed(!isCollapsed);
-    
-    // Adjust main content margin
-    const mainContent = document.getElementById('main-content');
-    if (mainContent) {
-      if (!isCollapsed) {
-        mainContent.style.marginLeft = '64px';
-      } else {
-        mainContent.style.marginLeft = '256px';
-      }
-    }
   };
 
   return (
     <aside className={cn(
-      "bg-white shadow-lg fixed h-full z-10 transition-all duration-300",
+      "hidden lg:flex bg-white shadow-lg fixed h-full z-10 transition-all duration-300 flex-col",
       isCollapsed ? "w-16" : "w-64"
     )}>
       <div className="p-6 border-b border-gray-200 flex items-center justify-between">

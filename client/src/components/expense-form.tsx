@@ -77,10 +77,10 @@ export function ExpenseForm() {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-md p-6 mb-8">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Ajouter une Dépense</h3>
+    <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6">
+      <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Ajouter une Dépense</h3>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <FormField
             control={form.control}
             name="date"
@@ -153,7 +153,7 @@ export function ExpenseForm() {
             </Button>
           </div>
 
-          <div className="md:col-span-2 lg:col-span-4">
+          <div className="sm:col-span-2 lg:col-span-4">
             <FormField
               control={form.control}
               name="description"
@@ -163,6 +163,7 @@ export function ExpenseForm() {
                   <FormControl>
                     <Input 
                       placeholder="Description de la dépense (optionnel)..."
+                      className="w-full"
                       name={field.name}
                       ref={field.ref}
                       onBlur={field.onBlur}
