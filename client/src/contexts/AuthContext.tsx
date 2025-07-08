@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { apiRequest } from "@/lib/queryClient";
 
 interface User {
   id: string;
@@ -75,8 +74,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     try {
-      await apiRequest('/api/auth/logout', {
+      await fetch('/api/auth/logout', {
         method: 'POST',
+        credentials: 'include'
       });
     } catch (error) {
       // Continue with logout even if the request fails
