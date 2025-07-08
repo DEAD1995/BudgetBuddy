@@ -126,6 +126,8 @@ export function Sidebar() {
                   title: "Déconnexion réussie",
                   description: "Vous avez été déconnecté avec succès.",
                 });
+                // Recharger la page pour rediriger vers la page de connexion
+                window.location.reload();
               } catch (error) {
                 toast({
                   title: "Erreur",
