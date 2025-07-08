@@ -95,24 +95,8 @@ export function Sidebar() {
           })}
         </ul>
         
-        {/* User Profile and Logout Section */}
-        <div className="border-t border-gray-200 pt-4 mt-4">
-          {/* User Info */}
-          <div className="flex items-center px-4 py-2 mb-2">
-            <div className="flex-shrink-0">
-              <User className="w-8 h-8 text-gray-400 bg-gray-100 rounded-full p-1" />
-            </div>
-            {!isCollapsed && (
-              <div className="ml-3">
-                <p className="text-sm font-medium text-gray-700">
-                  {user?.firstName} {user?.lastName}
-                </p>
-                <p className="text-xs text-gray-500">{user?.email}</p>
-              </div>
-            )}
-          </div>
-          
-          {/* Logout Button */}
+        {/* Logout Button */}
+        <div className="px-4 py-2 mt-6">
           <Button
             variant="ghost"
             className={cn(
@@ -141,6 +125,23 @@ export function Sidebar() {
             <LogOut className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
             {!isCollapsed && "Se déconnecter"}
           </Button>
+        </div>
+        
+        {/* User Profile Section */}
+        <div className="border-t border-gray-200 pt-4 mt-4">
+          <div className="flex items-center px-4 py-2">
+            <div className="flex-shrink-0">
+              <User className="w-8 h-8 text-gray-400 bg-gray-100 rounded-full p-1" />
+            </div>
+            {!isCollapsed && (
+              <div className="ml-3">
+                <p className="text-sm font-medium text-gray-700">
+                  {user?.firstName} {user?.lastName}
+                </p>
+                <p className="text-xs text-gray-500">{user?.email}</p>
+              </div>
+            )}
+          </div>
         </div>
       </nav>
     </aside>
