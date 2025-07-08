@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import "./types"; // Import session types
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Expenses routes
