@@ -63,18 +63,18 @@ export default function Reports() {
   const balanceChange = prevStats ? getPercentageChange(stats?.balance || 0, prevStats.balance) : 0;
 
   return (
-    <div className="p-8">
-      <div className="mb-8">
-        <h2 className="text-3xl font-bold text-gray-900">Rapports Mensuels</h2>
-        <p className="text-gray-600 mt-2">Bilans automatiques et comparaisons</p>
+    <div className="space-y-4 sm:space-y-6 w-full overflow-hidden">
+      <div className="px-3 sm:px-4 lg:px-8">
+        <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Rapports Mensuels</h2>
+        <p className="text-gray-600 mt-2 text-sm sm:text-base">Bilans automatiques et comparaisons</p>
       </div>
 
       {/* Month Selector */}
-      <Card className="mb-8">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Sélectionner la Période</h3>
-            <div className="flex items-center space-x-4">
+      <Card className="mx-3 sm:mx-4 lg:mx-8">
+        <CardContent className="p-4 sm:p-6">
+          <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900">Sélectionner la Période</h3>
+            <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-3">
               <Select
                 value={`${selectedYear}-${selectedMonth.toString().padStart(2, '0')}`}
                 onValueChange={(value) => {
@@ -83,7 +83,7 @@ export default function Reports() {
                   setSelectedMonth(parseInt(month));
                 }}
               >
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="w-full sm:w-48 min-w-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -102,9 +102,9 @@ export default function Reports() {
                   ).flat()}
                 </SelectContent>
               </Select>
-              <Button className="bg-primary hover:bg-blue-700">
-                <Download className="mr-2 h-4 w-4" />
-                Exporter PDF
+              <Button className="bg-primary hover:bg-blue-700 w-full sm:w-auto text-xs sm:text-sm">
+                <Download className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">Exporter </span>PDF
               </Button>
             </div>
           </div>
@@ -112,7 +112,7 @@ export default function Reports() {
       </Card>
 
       {/* Monthly Report */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 mx-3 sm:mx-4 lg:mx-8">
         <Card>
           <CardHeader>
             <CardTitle>Bilan Mensuel</CardTitle>
@@ -198,30 +198,30 @@ export default function Reports() {
       </div>
 
       {/* Category Breakdown */}
-      <Card>
+      <Card className="mx-3 sm:mx-4 lg:mx-8">
         <CardHeader>
-          <CardTitle>Répartition par Catégorie</CardTitle>
+          <CardTitle className="text-lg sm:text-xl">Répartition par Catégorie</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
+        <CardContent className="p-4 sm:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            <div className="order-2 lg:order-1">
               <CategoryChart data={categoryData || []} />
             </div>
-            <div className="space-y-3">
+            <div className="space-y-3 order-1 lg:order-2">
               {categoryData?.map((category) => (
                 <div key={category.category} className="flex items-center justify-between py-2 border-b border-gray-100">
-                  <div className="flex items-center">
+                  <div className="flex items-center min-w-0 flex-1">
                     <div 
-                      className="w-4 h-4 rounded mr-3" 
+                      className="w-3 h-3 sm:w-4 sm:h-4 rounded mr-2 sm:mr-3 flex-shrink-0" 
                       style={{ backgroundColor: category.color }}
                     ></div>
-                    <span className="text-gray-700">{category.category}</span>
+                    <span className="text-gray-700 text-sm sm:text-base truncate">{category.category}</span>
                   </div>
-                  <div className="text-right">
-                    <div className="font-semibold text-gray-900">
+                  <div className="text-right flex-shrink-0 ml-2">
+                    <div className="font-semibold text-gray-900 text-sm sm:text-base">
                       {formatCurrency(category.amount)}
                     </div>
-                    <div className="text-sm text-gray-500">
+                    <div className="text-xs sm:text-sm text-gray-500">
                       {category.percentage.toFixed(1)}%
                     </div>
                   </div>
