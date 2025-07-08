@@ -51,6 +51,17 @@ export const billTypes = pgTable("bill_types", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const users = pgTable("users", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  profileImageUrl: text("profile_image_url"),
+  password: text("password").notNull(),
+  createdAt: timestamp("created_at"),
+  updatedAt: timestamp("updated_at"),
+});
+
 export const insertExpenseSchema = createInsertSchema(expenses).omit({
   id: true,
   createdAt: true,
@@ -85,6 +96,16 @@ export const insertBillTypeSchema = createInsertSchema(billTypes).omit({
   isDefault: z.string().default("false"),
 });
 
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const loginSchema = z.object({
+  email: z.string().email("Email invalide"),
+  password: z.string().min(1, "Mot de passe requis"),
+});
+
 // Relations
 export const expensesRelations = relations(expenses, ({ one }) => ({
   category: one(expenseCategories, {
@@ -109,6 +130,9 @@ export type IncomeType = typeof incomeTypes.$inferSelect;
 export type InsertIncomeType = z.infer<typeof insertIncomeTypeSchema>;
 export type BillType = typeof billTypes.$inferSelect;
 export type InsertBillType = z.infer<typeof insertBillTypeSchema>;
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type LoginData = z.infer<typeof loginSchema>;
 
 export type Transaction = {
   id: number;

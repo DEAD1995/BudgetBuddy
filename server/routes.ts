@@ -2,7 +2,11 @@ import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import * as XLSX from "xlsx";
 import { storage } from "./storage";
-import { insertExpenseSchema, insertBillSchema, insertIncomeSchema, insertExpenseCategorySchema, insertIncomeTypeSchema } from "@shared/schema";
+import { insertExpenseSchema, insertBillSchema, insertIncomeSchema, insertExpenseCategorySchema, insertIncomeTypeSchema, loginSchema, type LoginData } from "@shared/schema";
+import bcrypt from "bcryptjs";
+import { db } from "./db";
+import { users } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Expenses routes
@@ -821,6 +825,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       res.status(500).json({ message: "Erreur lors de la suppression du type de facture" });
     }
+  });
+
+  // Authentication routes
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = loginSchema.parse(req.body);
+      
+      const [user] = await db.select().from(users).where(eq(users.email, email));
+      
+      if (!user) {
+        return res.status(401).json({ message: "Email ou mot de passe incorrect" });
+      }
+
+      const isValidPassword = await bcrypt.compare(password, user.password);
+      
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Email ou mot de passe incorrect" });
+      }
+
+      // Store user in session
+      req.session.userId = user.id;
+      
+      res.json({ 
+        success: true, 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          firstName: user.firstName,
+          lastName: user.lastName 
+        } 
+      });
+    } catch (error) {
+      res.status(400).json({ message: "Données de connexion invalides" });
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Erreur lors de la déconnexion" });
+      }
+      res.json({ success: true });
+    });
+  });
+
+  app.get("/api/auth/me", (req, res) => {
+    if (!req.session.userId) {
+      return res.status(401).json({ message: "Non authentifié" });
+    }
+    
+    // For now, we'll just return a simple response
+    // In a real app, you'd fetch the user from the database
+    res.json({ authenticated: true, userId: req.session.userId });
   });
 
   const httpServer = createServer(app);

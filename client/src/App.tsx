@@ -4,6 +4,9 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Sidebar } from "@/components/sidebar";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import Login from "@/pages/login";
+import { Loader2 } from "lucide-react";
 
 // Pages
 import Dashboard from "@/pages/dashboard";
@@ -20,7 +23,7 @@ import Reports from "@/pages/reports";
 import History from "@/pages/history";
 import NotFound from "@/pages/not-found";
 
-function Router() {
+function AuthenticatedApp() {
   return (
     <div className="min-h-screen flex bg-gray-50">
       <Sidebar />
@@ -45,12 +48,32 @@ function Router() {
   );
 }
 
+function Router() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Login onLoginSuccess={() => window.location.reload()} />;
+  }
+
+  return <AuthenticatedApp />;
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Router />
+        <AuthProvider>
+          <Toaster />
+          <Router />
+        </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

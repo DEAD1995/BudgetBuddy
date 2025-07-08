@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
 import { 
   BarChart3, 
   Receipt, 
@@ -10,8 +11,12 @@ import {
   History,
   Wallet,
   Menu,
-  ChevronLeft
+  ChevronLeft,
+  LogOut,
+  User
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 const navigation = [
   { name: "Tableau de Bord", href: "/", icon: PieChart },
@@ -25,6 +30,8 @@ const navigation = [
 export function Sidebar() {
   const [location] = useLocation();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const { user, logout } = useAuth();
+  const { toast } = useToast();
 
   const toggleSidebar = () => {
     setIsCollapsed(!isCollapsed);
@@ -87,6 +94,52 @@ export function Sidebar() {
             );
           })}
         </ul>
+        
+        {/* User Profile and Logout Section */}
+        <div className="border-t border-gray-200 pt-4 mt-4">
+          {/* User Info */}
+          <div className="flex items-center px-4 py-2 mb-2">
+            <div className="flex-shrink-0">
+              <User className="w-8 h-8 text-gray-400 bg-gray-100 rounded-full p-1" />
+            </div>
+            {!isCollapsed && (
+              <div className="ml-3">
+                <p className="text-sm font-medium text-gray-700">
+                  {user?.firstName} {user?.lastName}
+                </p>
+                <p className="text-xs text-gray-500">{user?.email}</p>
+              </div>
+            )}
+          </div>
+          
+          {/* Logout Button */}
+          <Button
+            variant="ghost"
+            className={cn(
+              "w-full justify-start text-gray-600 hover:text-gray-900 hover:bg-gray-100",
+              isCollapsed ? "px-2" : "px-4"
+            )}
+            onClick={async () => {
+              try {
+                await logout();
+                toast({
+                  title: "Déconnexion réussie",
+                  description: "Vous avez été déconnecté avec succès.",
+                });
+              } catch (error) {
+                toast({
+                  title: "Erreur",
+                  description: "Erreur lors de la déconnexion.",
+                  variant: "destructive",
+                });
+              }
+            }}
+            title={isCollapsed ? "Se déconnecter" : undefined}
+          >
+            <LogOut className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
+            {!isCollapsed && "Se déconnecter"}
+          </Button>
+        </div>
       </nav>
     </aside>
   );
