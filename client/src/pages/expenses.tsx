@@ -256,10 +256,10 @@ export default function Expenses() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 w-full overflow-hidden">
       <div className="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:items-start sm:space-y-0">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Gestion des Dépenses</h2>
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Gestion des Dépenses</h2>
           <p className="text-gray-600 mt-2 text-sm sm:text-base">Enregistrez vos dépenses quotidiennes</p>
         </div>
         <div className="flex flex-wrap gap-2 sm:gap-4">
@@ -290,11 +290,11 @@ export default function Expenses() {
 
       <Card>
         <CardHeader className="pb-4">
-          <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
+          <div className="flex flex-col space-y-4">
             <CardTitle className="text-lg sm:text-xl">Dépenses de {selectedMonth}/{selectedYear}</CardTitle>
-            <div className="flex flex-wrap gap-2 sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
               <Select value={String(selectedYear)} onValueChange={(value) => setSelectedYear(Number(value))}>
-                <SelectTrigger className="w-20 sm:w-24">
+                <SelectTrigger className="w-full min-w-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -305,7 +305,7 @@ export default function Expenses() {
               </Select>
               
               <Select value={String(selectedMonth)} onValueChange={(value) => setSelectedMonth(Number(value))}>
-                <SelectTrigger className="w-24 sm:w-32">
+                <SelectTrigger className="w-full min-w-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -325,7 +325,7 @@ export default function Expenses() {
               </Select>
               
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-full sm:w-48">
+                <SelectTrigger className="w-full min-w-0 col-span-2 sm:col-span-1">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -337,7 +337,8 @@ export default function Expenses() {
                   ))}
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="icon">
+              
+              <Button variant="outline" size="icon" className="lg:col-start-4">
                 <Download className="h-4 w-4" />
               </Button>
             </div>

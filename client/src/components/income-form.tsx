@@ -76,10 +76,10 @@ export function IncomeForm() {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-md p-6 mb-8">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Ajouter un Revenu</h3>
+    <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6">
+      <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Ajouter un Revenu</h3>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <FormField
             control={form.control}
             name="date"

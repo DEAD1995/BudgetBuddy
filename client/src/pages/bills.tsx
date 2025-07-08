@@ -136,27 +136,29 @@ export default function Bills() {
   }
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="space-y-4 sm:space-y-6 w-full overflow-hidden">
+      <div className="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:items-start sm:space-y-0">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Gestion des Factures</h2>
-          <p className="text-gray-600 mt-2">Suivez vos factures récurrentes et ponctuelles</p>
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Gestion des Factures</h2>
+          <p className="text-gray-600 mt-2 text-sm sm:text-base">Suivez vos factures récurrentes et ponctuelles</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap gap-2 sm:gap-3">
           <Link href="/bill-types">
             <Button 
               variant="outline"
-              className="border-purple-600 text-purple-600 hover:bg-purple-50"
+              size="sm"
+              className="border-purple-600 text-purple-600 hover:bg-purple-50 text-xs sm:text-sm"
             >
-              <Settings className="mr-2 h-4 w-4" />
-              Gérer les Types
+              <Settings className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">Gérer les</span> Types
             </Button>
           </Link>
           <Link href="/bill-forecasts">
             <Button 
-              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+              size="sm"
+              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white text-xs sm:text-sm"
             >
-              <Target className="mr-2 h-4 w-4" />
+              <Target className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
               Prévisions
             </Button>
           </Link>
@@ -165,27 +167,27 @@ export default function Bills() {
       </div>
 
       {/* Bills Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         <Card>
-          <CardContent className="p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Factures du Mois</h3>
-            <p className="text-3xl font-bold text-destructive">{formatCurrency(totalBills)}</p>
+          <CardContent className="p-4 sm:p-6">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">Factures du Mois</h3>
+            <p className="text-2xl sm:text-3xl font-bold text-destructive">{formatCurrency(totalBills)}</p>
             <p className="text-sm text-gray-500 mt-1">{bills?.length || 0} factures payées</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Factures Récurrentes</h3>
-            <p className="text-3xl font-bold text-warning">{formatCurrency(totalRecurring)}</p>
+          <CardContent className="p-4 sm:p-6">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">Factures Récurrentes</h3>
+            <p className="text-2xl sm:text-3xl font-bold text-warning">{formatCurrency(totalRecurring)}</p>
             <p className="text-sm text-gray-500 mt-1">{recurringBills.length} factures mensuelles</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Factures Ponctuelles</h3>
-            <p className="text-3xl font-bold text-primary">{formatCurrency(totalOneTime)}</p>
+          <CardContent className="p-4 sm:p-6">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">Factures Ponctuelles</h3>
+            <p className="text-2xl sm:text-3xl font-bold text-primary">{formatCurrency(totalOneTime)}</p>
             <p className="text-sm text-gray-500 mt-1">{oneTimeBills.length} factures exceptionnelles</p>
           </CardContent>
         </Card>
@@ -194,12 +196,12 @@ export default function Bills() {
       <BillForm />
 
       <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle>Factures de {selectedMonth}/{selectedYear}</CardTitle>
-            <div className="flex items-center space-x-4">
+        <CardHeader className="pb-4">
+          <div className="flex flex-col space-y-4">
+            <CardTitle className="text-lg sm:text-xl">Factures de {selectedMonth}/{selectedYear}</CardTitle>
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <Select value={String(selectedYear)} onValueChange={(value) => setSelectedYear(Number(value))}>
-                <SelectTrigger className="w-24">
+                <SelectTrigger className="w-full min-w-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -210,7 +212,7 @@ export default function Bills() {
               </Select>
               
               <Select value={String(selectedMonth)} onValueChange={(value) => setSelectedMonth(Number(value))}>
-                <SelectTrigger className="w-32">
+                <SelectTrigger className="w-full min-w-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -235,7 +237,52 @@ export default function Bills() {
           {!bills || bills.length === 0 ? (
             <p className="text-gray-500 text-center py-8">Aucune facture pour {selectedMonth}/{selectedYear}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            {/* Mobile Cards View */}
+            <div className="block sm:hidden space-y-3">
+              {bills.map((bill) => (
+                <div key={bill.id} className="border border-gray-200 rounded-lg p-4 bg-white">
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="flex-1">
+                      <p className="font-medium text-gray-900 text-sm">{bill.description}</p>
+                      <p className="text-xs text-gray-500">{formatDate(bill.date)}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-destructive text-sm">
+                        {formatCurrency(parseFloat(bill.amount))}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">
+                      {bill.type === 'recurrente' ? 'Récurrente' : 'Ponctuelle'}
+                    </span>
+                    <div className="flex space-x-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0 text-gray-500 hover:text-primary"
+                        onClick={() => handleEdit(bill)}
+                      >
+                        <Edit className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0 text-gray-500 hover:text-destructive"
+                        onClick={() => handleDelete(bill.id)}
+                        disabled={deleteBillMutation.isPending}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-gray-200">
@@ -287,6 +334,7 @@ export default function Bills() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </CardContent>
       </Card>

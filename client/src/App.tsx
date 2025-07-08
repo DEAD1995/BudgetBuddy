@@ -34,8 +34,8 @@ function AuthenticatedApp() {
       <MobileNav />
       
       {/* Main Content */}
-      <main className="lg:ml-64 pt-16 lg:pt-0 pb-20 lg:pb-0">
-        <div className="container mx-auto px-4 py-6 lg:px-6 lg:py-8">
+      <main className="lg:ml-64 pt-16 lg:pt-0 pb-20 lg:pb-0 w-full overflow-hidden">
+        <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 lg:px-6 lg:py-8 max-w-full">
           <Switch>
             <Route path="/" component={Dashboard} />
             <Route path="/expenses" component={Expenses} />
