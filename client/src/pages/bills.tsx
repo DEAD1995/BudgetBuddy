@@ -6,6 +6,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { BillForm } from "@/components/bill-form";
 import { ExcelImport } from "@/components/excel-import";
+import { ExcelExport } from "@/components/excel-export";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -163,6 +164,7 @@ export default function Bills() {
             </Button>
           </Link>
           <ExcelImport />
+          <ExcelExport type="bills" variant="outline" size="sm" className="text-xs sm:text-sm" />
         </div>
       </div>
 

@@ -6,6 +6,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { ExpenseForm } from "@/components/expense-form";
 import { ExcelImport } from "@/components/excel-import";
+import { ExcelExport } from "@/components/excel-export";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -276,6 +277,7 @@ export default function Expenses() {
             </Button>
           </Link>
           <ExcelImport />
+          <ExcelExport type="expenses" variant="outline" size="sm" className="text-xs sm:text-sm" />
         </div>
       </div>
 
@@ -338,9 +340,7 @@ export default function Expenses() {
                 </SelectContent>
               </Select>
               
-              <Button variant="outline" size="icon" className="lg:col-start-4">
-                <Download className="h-4 w-4" />
-              </Button>
+              <ExcelExport type="expenses" variant="outline" size="sm" className="lg:col-start-4 text-xs" />
             </div>
           </div>
         </CardHeader>

@@ -926,6 +926,115 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ authenticated: true, userId: req.session.userId });
   });
 
+  // Export routes
+  app.get("/api/export/expenses/:year?/:month?", async (req, res) => {
+    try {
+      const year = req.params.year ? parseInt(req.params.year) : undefined;
+      const month = req.params.month ? parseInt(req.params.month) : undefined;
+      
+      let expenses;
+      if (year && month) {
+        expenses = await storage.getExpensesByMonth(year, month);
+      } else {
+        expenses = await storage.getExpenses();
+      }
+
+      // Create workbook and worksheet
+      const workbook = XLSX.utils.book_new();
+      
+      // Prepare data for Excel
+      const excelData = expenses.map(expense => ({
+        'Date': expense.date,
+        'Montant (€)': parseFloat(expense.amount),
+        'Description': expense.description,
+        'Catégorie': expense.category
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(excelData);
+      
+      // Set column widths
+      worksheet['!cols'] = [
+        { width: 12 }, // Date
+        { width: 15 }, // Montant
+        { width: 30 }, // Description
+        { width: 20 }  // Catégorie
+      ];
+      
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Dépenses');
+      
+      // Generate Excel buffer
+      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      
+      // Set response headers
+      const filename = year && month 
+        ? `depenses_${year}_${month.toString().padStart(2, '0')}.xlsx`
+        : `depenses_${new Date().toISOString().split('T')[0]}.xlsx`;
+        
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      
+      res.send(excelBuffer);
+    } catch (error) {
+      console.error('Export expenses error:', error);
+      res.status(500).json({ message: "Erreur lors de l'export des dépenses" });
+    }
+  });
+
+  app.get("/api/export/bills/:year?/:month?", async (req, res) => {
+    try {
+      const year = req.params.year ? parseInt(req.params.year) : undefined;
+      const month = req.params.month ? parseInt(req.params.month) : undefined;
+      
+      let bills;
+      if (year && month) {
+        bills = await storage.getBillsByMonth(year, month);
+      } else {
+        bills = await storage.getBills();
+      }
+
+      // Create workbook and worksheet
+      const workbook = XLSX.utils.book_new();
+      
+      // Prepare data for Excel
+      const excelData = bills.map(bill => ({
+        'Date': bill.date,
+        'Montant (€)': parseFloat(bill.amount),
+        'Description': bill.description,
+        'Type': bill.type,
+        'Catégorie': bill.type || 'Non spécifié'
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(excelData);
+      
+      // Set column widths
+      worksheet['!cols'] = [
+        { width: 12 }, // Date
+        { width: 15 }, // Montant
+        { width: 30 }, // Description
+        { width: 15 }, // Type
+        { width: 20 }  // Catégorie
+      ];
+      
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Factures');
+      
+      // Generate Excel buffer
+      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      
+      // Set response headers
+      const filename = year && month 
+        ? `factures_${year}_${month.toString().padStart(2, '0')}.xlsx`
+        : `factures_${new Date().toISOString().split('T')[0]}.xlsx`;
+        
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      
+      res.send(excelBuffer);
+    } catch (error) {
+      console.error('Export bills error:', error);
+      res.status(500).json({ message: "Erreur lors de l'export des factures" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
