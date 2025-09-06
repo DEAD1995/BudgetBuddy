@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,11 +10,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Plus, Trash2, TestTube2, Smartphone, Wifi, WifiOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { insertWalletConnectionSchema, type InsertWalletConnection } from "@shared/schema";
+import { z } from "zod";
 
 interface WalletConnection {
   id: number;
@@ -42,15 +48,26 @@ interface SyncResult {
   errors: string[];
 }
 
+// Schema pour la validation du formulaire de connexion
+const walletFormSchema = insertWalletConnectionSchema.extend({
+  apiKey: z.string().min(1, "La clé API est requise"),
+});
+
 export default function WalletsPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [newConnection, setNewConnection] = useState({
-    provider: '',
-    phoneNumber: '',
-    apiKey: '',
+  
+  // Formulaire avec validation Zod
+  const form = useForm<z.infer<typeof walletFormSchema>>({
+    resolver: zodResolver(walletFormSchema),
+    defaultValues: {
+      provider: '',
+      phoneNumber: '',
+      apiKey: '',
+      isActive: true,
+    },
   });
 
   // Requêtes
@@ -68,13 +85,13 @@ export default function WalletsPage() {
 
   // Mutations
   const createConnectionMutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: z.infer<typeof walletFormSchema>) => {
       return await apiRequest("POST", "/api/wallets/connections", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/wallets/connections"] });
       setIsAddDialogOpen(false);
-      setNewConnection({ provider: '', phoneNumber: '', apiKey: '' });
+      form.reset();
       toast({
         title: "Connexion créée",
         description: "Votre portefeuille a été connecté avec succès.",
@@ -183,17 +200,8 @@ export default function WalletsPage() {
     },
   });
 
-  const handleCreateConnection = () => {
-    if (!newConnection.provider || !newConnection.phoneNumber || !newConnection.apiKey) {
-      toast({
-        title: "Champs requis",
-        description: "Veuillez remplir tous les champs obligatoires.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    createConnectionMutation.mutate(newConnection);
+  const handleCreateConnection = (values: z.infer<typeof walletFormSchema>) => {
+    createConnectionMutation.mutate(values);
   };
 
   const getProviderIcon = (provider: string) => {
@@ -257,59 +265,85 @@ export default function WalletsPage() {
                 </DialogDescription>
               </DialogHeader>
               
-              <div className="grid gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="provider">Fournisseur</Label>
-                  <Select 
-                    value={newConnection.provider} 
-                    onValueChange={(value) => setNewConnection({ ...newConnection, provider: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choisir un fournisseur" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="wave">Wave Money</SelectItem>
-                      <SelectItem value="orange_money">Orange Money</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                
-                <div className="grid gap-2">
-                  <Label htmlFor="phoneNumber">Numéro de Téléphone</Label>
-                  <Input
-                    id="phoneNumber"
-                    placeholder="+221 77 123 45 67"
-                    value={newConnection.phoneNumber}
-                    onChange={(e) => setNewConnection({ ...newConnection, phoneNumber: e.target.value })}
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(handleCreateConnection)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="provider"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Fournisseur</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Choisir un fournisseur" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="wave">Wave Money</SelectItem>
+                            <SelectItem value="orange_money">Orange Money</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                
-                <div className="grid gap-2">
-                  <Label htmlFor="apiKey">
-                    {newConnection.provider === 'wave' ? 'Clé API Wave' : 'Clé API Orange Money'}
-                  </Label>
-                  <Input
-                    id="apiKey"
-                    type="password"
-                    placeholder="Votre clé API"
-                    value={newConnection.apiKey}
-                    onChange={(e) => setNewConnection({ ...newConnection, apiKey: e.target.value })}
+                  
+                  <FormField
+                    control={form.control}
+                    name="phoneNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Numéro de Téléphone</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="+221 77 123 45 67"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
+                  
+                  <FormField
+                    control={form.control}
+                    name="apiKey"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {form.watch('provider') === 'wave' ? 'Clé API Wave' : 'Clé API Orange Money'}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type="password"
+                            placeholder="Votre clé API"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <Alert>
-                  <AlertDescription>
-                    Vos clés API sont stockées de manière sécurisée et chiffrées. 
-                    Elles ne sont utilisées que pour récupérer vos transactions.
-                  </AlertDescription>
-                </Alert>
-              </div>
+                  <Alert>
+                    <AlertDescription>
+                      Vos clés API sont stockées de manière sécurisée et chiffrées. 
+                      Elles ne sont utilisées que pour récupérer vos transactions.
+                    </AlertDescription>
+                  </Alert>
+                </form>
+              </Form>
 
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
                   Annuler
                 </Button>
-                <Button onClick={handleCreateConnection} disabled={createConnectionMutation.isPending}>
+                <Button 
+                  type="submit" 
+                  onClick={form.handleSubmit(handleCreateConnection)}
+                  disabled={createConnectionMutation.isPending}
+                >
                   {createConnectionMutation.isPending ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   ) : null}
@@ -378,14 +412,34 @@ export default function WalletsPage() {
                   Tester
                 </Button>
                 
-                <Button 
-                  size="sm" 
-                  variant="destructive" 
-                  onClick={() => deleteConnectionMutation.mutate(connection.id)}
-                  disabled={deleteConnectionMutation.isPending}
-                >
-                  <Trash2 className="h-3 w-3" />
-                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button 
+                      size="sm" 
+                      variant="destructive" 
+                      disabled={deleteConnectionMutation.isPending}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Supprimer la connexion ?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Cette action est irréversible. Toutes les données de synchronisation seront perdues.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Annuler</AlertDialogCancel>
+                      <AlertDialogAction 
+                        onClick={() => deleteConnectionMutation.mutate(connection.id)}
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      >
+                        Supprimer
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </CardContent>
           </Card>
