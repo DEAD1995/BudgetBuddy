@@ -255,6 +255,7 @@ export default function WalletsPage() {
             onClick={() => syncTransactionsMutation.mutate()} 
             disabled={syncTransactionsMutation.isPending || connections.length === 0}
             variant="outline"
+            aria-label="Synchroniser les transactions des portefeuilles"
           >
             {syncTransactionsMutation.isPending ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -266,7 +267,7 @@ export default function WalletsPage() {
           
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
-              <Button>
+              <Button aria-label="Ouvrir le formulaire d'ajout de portefeuille">
                 <Plus className="h-4 w-4 mr-2" />
                 Ajouter un Portefeuille
               </Button>
@@ -386,6 +387,7 @@ export default function WalletsPage() {
                       toggleConnectionMutation.mutate({ id: connection.id, isActive: checked })
                     }
                     disabled={toggleConnectionMutation.isPending}
+                    aria-label={`${connection.isActive ? 'Désactiver' : 'Activer'} la connexion ${getProviderName(connection.provider)}`}
                   />
                   {connection.isActive ? (
                     <Wifi className="h-4 w-4 text-green-500" />
@@ -417,6 +419,7 @@ export default function WalletsPage() {
                   onClick={() => testConnectionMutation.mutate(connection.id)}
                   disabled={testConnectionMutation.isPending}
                   className="flex-1"
+                  aria-label={`Tester la connexion ${getProviderName(connection.provider)}`}
                 >
                   {testConnectionMutation.isPending ? (
                     <Loader2 className="h-3 w-3 mr-1 animate-spin" />
@@ -432,6 +435,7 @@ export default function WalletsPage() {
                       size="sm" 
                       variant="destructive" 
                       disabled={deleteConnectionMutation.isPending}
+                      aria-label={`Supprimer la connexion ${getProviderName(connection.provider)}`}
                     >
                       <Trash2 className="h-3 w-3" />
                     </Button>
@@ -469,7 +473,10 @@ export default function WalletsPage() {
               <p className="text-muted-foreground mb-4">
                 Connectez vos comptes Wave Money ou Orange Money pour importer automatiquement vos transactions.
               </p>
-              <Button onClick={() => setIsAddDialogOpen(true)}>
+              <Button 
+                onClick={() => setIsAddDialogOpen(true)}
+                aria-label="Ajouter votre premier portefeuille électronique"
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Ajouter votre premier portefeuille
               </Button>
