@@ -10,6 +10,7 @@ import {
   PieChart, 
   History,
   Wallet,
+  Smartphone,
   Menu,
   ChevronLeft,
   LogOut,
@@ -23,6 +24,7 @@ const navigation = [
   { name: "Dépenses", href: "/expenses", icon: Receipt },
   { name: "Factures", href: "/bills", icon: FileText },
   { name: "Revenus", href: "/income", icon: TrendingUp },
+  { name: "Portefeuilles", href: "/wallets", icon: Smartphone },
   { name: "Rapports", href: "/reports", icon: BarChart3 },
   { name: "Historique", href: "/history", icon: History },
 ];
