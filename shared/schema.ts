@@ -65,7 +65,7 @@ export const users = pgTable("users", {
 // Table pour gérer les connexions aux portefeuilles électroniques
 export const walletConnections = pgTable("wallet_connections", {
   id: serial("id").primaryKey(),
-  userId: text("user_id").notNull(),
+  userId: text("user_id").notNull().references(() => users.id),
   provider: text("provider").notNull(), // 'wave' ou 'orange_money'
   apiKey: text("api_key").notNull(),
   phoneNumber: text("phone_number").notNull(), // Numéro associé au portefeuille
@@ -73,7 +73,11 @@ export const walletConnections = pgTable("wallet_connections", {
   lastSyncAt: timestamp("last_sync_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  // Index pour améliorer les performances
+  userIdIdx: index("wallet_connections_user_id_idx").on(table.userId),
+  providerIdx: index("wallet_connections_provider_idx").on(table.provider),
+}));
 
 // Table pour stocker les transactions importées des portefeuilles
 export const walletTransactions = pgTable("wallet_transactions", {
@@ -90,12 +94,19 @@ export const walletTransactions = pgTable("wallet_transactions", {
   importedAsType: text("imported_as_type"), // 'expense', 'income', null si pas importé
   importedId: integer("imported_id"), // ID dans la table expense/income correspondante
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  // Contrainte d'unicité pour éviter les doublons de transactions
+  uniqueExternalTransaction: unique("unique_external_transaction").on(table.walletConnectionId, table.externalId),
+  // Index pour améliorer les performances
+  walletConnectionIdx: index("wallet_connection_idx").on(table.walletConnectionId),
+  externalIdIdx: index("external_id_idx").on(table.externalId),
+  transactionDateIdx: index("transaction_date_idx").on(table.transactionDate),
+}));
 
 // Table pour les règles d'auto-catégorisation
 export const categorizationRules = pgTable("categorization_rules", {
   id: serial("id").primaryKey(),
-  userId: text("user_id").notNull(),
+  userId: text("user_id").notNull().references(() => users.id),
   provider: text("provider").notNull(), // 'wave', 'orange_money', 'all'
   keyword: text("keyword").notNull(), // Mot-clé dans la description
   category: text("category").notNull(), // Catégorie à appliquer
@@ -103,7 +114,12 @@ export const categorizationRules = pgTable("categorization_rules", {
   isActive: boolean("is_active").default(true).notNull(),
   priority: integer("priority").default(1), // Pour gérer l'ordre des règles
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  // Index pour améliorer les performances
+  userIdIdx: index("categorization_rules_user_id_idx").on(table.userId),
+  keywordIdx: index("categorization_rules_keyword_idx").on(table.keyword),
+  categoryIdx: index("categorization_rules_category_idx").on(table.category),
+}));
 
 export const insertExpenseSchema = createInsertSchema(expenses).omit({
   id: true,
