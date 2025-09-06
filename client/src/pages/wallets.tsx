@@ -25,8 +25,8 @@ interface WalletConnection {
   provider: string;
   phoneNumber: string;
   isActive: boolean;
-  lastSyncAt?: Date;
-  createdAt: Date;
+  lastSyncAt?: string | Date;
+  createdAt: string | Date;
 }
 
 interface TransactionSuggestion {
@@ -35,7 +35,7 @@ interface TransactionSuggestion {
   suggestedCategory: string;
   amount: number;
   description: string;
-  date: Date;
+  date: string | Date;
   provider: string;
   confidence: number;
 }
@@ -71,15 +71,15 @@ export default function WalletsPage() {
   });
 
   // Requêtes
-  const { data: connections = [], isLoading: connectionsLoading } = useQuery<WalletConnection[]>({
+  const { data: connections = [], isLoading: connectionsLoading, error: connectionsError } = useQuery<WalletConnection[]>({
     queryKey: ["/api/wallets/connections"],
   });
 
-  const { data: suggestions = [], isLoading: suggestionsLoading } = useQuery<TransactionSuggestion[]>({
+  const { data: suggestions = [], isLoading: suggestionsLoading, error: suggestionsError } = useQuery<TransactionSuggestion[]>({
     queryKey: ["/api/wallets/transactions/suggestions"],
   });
 
-  const { data: unimportedTransactions = [], isLoading: unimportedLoading } = useQuery({
+  const { data: unimportedTransactions = [], isLoading: unimportedLoading, error: unimportedError } = useQuery({
     queryKey: ["/api/wallets/transactions/unimported"],
   });
 
@@ -219,10 +219,24 @@ export default function WalletsPage() {
     }
   };
 
+  // Gestion des états de chargement et d'erreur
   if (connectionsLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-2 text-muted-foreground">Chargement des portefeuilles...</span>
+      </div>
+    );
+  }
+
+  if (connectionsError) {
+    return (
+      <div className="container mx-auto p-6 max-w-6xl">
+        <Alert variant="destructive">
+          <AlertDescription>
+            Erreur lors du chargement des portefeuilles. Veuillez réessayer plus tard.
+          </AlertDescription>
+        </Alert>
       </div>
     );
   }
