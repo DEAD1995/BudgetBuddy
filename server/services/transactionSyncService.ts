@@ -137,7 +137,7 @@ export class TransactionSyncService {
       (rule.provider === transaction.providerName || rule.provider === 'all')
     );
 
-    for (const rule of applicableRules.sort((a, b) => b.priority - a.priority)) {
+    for (const rule of applicableRules.sort((a, b) => (b.priority || 1) - (a.priority || 1))) {
       if (description.toLowerCase().includes(rule.keyword.toLowerCase())) {
         suggestedCategory = rule.category;
         ruleConfidence = 0.3; // Bonus de confiance pour une règle correspondante
