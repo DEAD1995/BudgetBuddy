@@ -1053,9 +1053,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const walletService = new WalletService();
   const syncService = new TransactionSyncService();
 
-  // Middleware pour vérifier l'authentification (à adapter selon votre système d'auth)
+  // Middleware pour vérifier l'authentification
   const requireAuth = (req: any, res: any, next: any) => {
-    if (!req.session?.user?.id) {
+    if (!req.session?.userId) {
       return res.status(401).json({ message: "Authentification requise" });
     }
     next();
@@ -1064,7 +1064,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Routes pour la gestion des connexions de portefeuille
   app.get("/api/wallets/connections", requireAuth, async (req: any, res) => {
     try {
-      const userId = req.session.user.id;
+      const userId = req.session.userId;
       const connections = await walletService.getUserWalletConnections(userId);
       res.json(connections);
     } catch (error) {
@@ -1075,7 +1075,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/wallets/connections", requireAuth, async (req: any, res) => {
     try {
-      const userId = req.session.user.id;
+      const userId = req.session.userId;
       const validated = insertWalletConnectionSchema.parse({
         ...req.body,
         userId
@@ -1091,8 +1091,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/wallets/connections/:id", requireAuth, async (req: any, res) => {
     try {
+      const userId = req.session.userId;
       const connectionId = parseInt(req.params.id);
-      // TODO: Vérifier que la connexion appartient à l'utilisateur
+      
+      // Vérifier que la connexion appartient à l'utilisateur
+      const connection = await walletService.getWalletConnection(connectionId);
+      if (!connection || connection.userId !== userId) {
+        return res.status(403).json({ message: "Accès refusé à cette connexion" });
+      }
+      
       await walletService.deleteWalletConnection(connectionId);
       res.json({ message: "Connexion supprimée avec succès" });
     } catch (error) {
@@ -1127,7 +1134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Routes pour la synchronisation des transactions
   app.post("/api/wallets/sync", requireAuth, async (req: any, res) => {
     try {
-      const userId = req.session.user.id;
+      const userId = req.session.userId;
       const result = await syncService.autoSyncUserTransactions(userId);
       res.json(result);
     } catch (error) {
@@ -1138,7 +1145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/wallets/transactions/suggestions", requireAuth, async (req: any, res) => {
     try {
-      const userId = req.session.user.id;
+      const userId = req.session.userId;
       const suggestions = await syncService.getSuggestedMappings(userId);
       res.json(suggestions);
     } catch (error) {
@@ -1149,9 +1156,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/wallets/transactions/:id/import", requireAuth, async (req: any, res) => {
     try {
-      const userId = req.session.user.id;
+      const userId = req.session.userId;
       const transactionId = parseInt(req.params.id);
       const { type, category, description } = req.body;
+      
+      // Vérifier que la transaction appartient à l'utilisateur via sa connexion de portefeuille
+      const transaction = await walletService.getWalletTransaction(transactionId);
+      if (!transaction) {
+        return res.status(404).json({ message: "Transaction introuvable" });
+      }
+      
+      const connection = await walletService.getWalletConnection(transaction.walletConnectionId);
+      if (!connection || connection.userId !== userId) {
+        return res.status(403).json({ message: "Accès refusé à cette transaction" });
+      }
       
       await syncService.manualImportTransaction(
         userId, 
@@ -1170,7 +1188,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/wallets/transactions/unimported", requireAuth, async (req: any, res) => {
     try {
-      const userId = req.session.user.id;
+      const userId = req.session.userId;
       const transactions = await walletService.getUnimportedTransactions(userId);
       res.json(transactions);
     } catch (error) {

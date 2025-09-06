@@ -61,6 +61,18 @@ export class WalletService {
   }
 
   /**
+   * Récupérer une transaction de portefeuille spécifique
+   */
+  async getWalletTransaction(transactionId: number): Promise<WalletTransaction | undefined> {
+    const [transaction] = await db
+      .select()
+      .from(walletTransactions)
+      .where(eq(walletTransactions.id, transactionId));
+    
+    return transaction;
+  }
+
+  /**
    * Mettre à jour le statut d'une connexion
    */
   async updateWalletConnectionStatus(connectionId: number, isActive: boolean): Promise<void> {
