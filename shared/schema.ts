@@ -1,4 +1,4 @@
-import { pgTable, text, serial, decimal, date, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, decimal, date, timestamp, boolean, integer, unique, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { relations } from "drizzle-orm";
 import { z } from "zod";
@@ -62,6 +62,49 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at"),
 });
 
+// Table pour gérer les connexions aux portefeuilles électroniques
+export const walletConnections = pgTable("wallet_connections", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  provider: text("provider").notNull(), // 'wave' ou 'orange_money'
+  apiKey: text("api_key").notNull(),
+  phoneNumber: text("phone_number").notNull(), // Numéro associé au portefeuille
+  isActive: boolean("is_active").default(true).notNull(),
+  lastSyncAt: timestamp("last_sync_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Table pour stocker les transactions importées des portefeuilles
+export const walletTransactions = pgTable("wallet_transactions", {
+  id: serial("id").primaryKey(),
+  walletConnectionId: integer("wallet_connection_id").notNull().references(() => walletConnections.id),
+  externalId: text("external_id").notNull(), // ID de la transaction dans l'API du fournisseur
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  currency: text("currency").notNull().default("XOF"), // Franc CFA
+  transactionType: text("transaction_type").notNull(), // 'debit', 'credit'
+  description: text("description"),
+  counterparty: text("counterparty"), // Nom/numéro de l'autre partie
+  transactionDate: timestamp("transaction_date").notNull(),
+  isImported: boolean("is_imported").default(false).notNull(), // Indique si importé dans expenses/income
+  importedAsType: text("imported_as_type"), // 'expense', 'income', null si pas importé
+  importedId: integer("imported_id"), // ID dans la table expense/income correspondante
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Table pour les règles d'auto-catégorisation
+export const categorizationRules = pgTable("categorization_rules", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  provider: text("provider").notNull(), // 'wave', 'orange_money', 'all'
+  keyword: text("keyword").notNull(), // Mot-clé dans la description
+  category: text("category").notNull(), // Catégorie à appliquer
+  transactionType: text("transaction_type").notNull(), // 'expense', 'income'
+  isActive: boolean("is_active").default(true).notNull(),
+  priority: integer("priority").default(1), // Pour gérer l'ordre des règles
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertExpenseSchema = createInsertSchema(expenses).omit({
   id: true,
   createdAt: true,
@@ -97,6 +140,22 @@ export const insertBillTypeSchema = createInsertSchema(billTypes).omit({
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertWalletConnectionSchema = createInsertSchema(walletConnections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCategorizationRuleSchema = createInsertSchema(categorizationRules).omit({
   id: true,
   createdAt: true,
 });
@@ -141,6 +200,12 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type LoginData = z.infer<typeof loginSchema>;
 export type RegisterData = z.infer<typeof registerSchema>;
+export type WalletConnection = typeof walletConnections.$inferSelect;
+export type InsertWalletConnection = z.infer<typeof insertWalletConnectionSchema>;
+export type WalletTransaction = typeof walletTransactions.$inferSelect;
+export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSchema>;
+export type CategorizationRule = typeof categorizationRules.$inferSelect;
+export type InsertCategorizationRule = z.infer<typeof insertCategorizationRuleSchema>;
 
 export type Transaction = {
   id: number;

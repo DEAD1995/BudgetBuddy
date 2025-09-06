@@ -2,12 +2,26 @@ import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import * as XLSX from "xlsx";
 import { storage } from "./storage";
-import { insertExpenseSchema, insertBillSchema, insertIncomeSchema, insertExpenseCategorySchema, insertIncomeTypeSchema, loginSchema, registerSchema, type LoginData, type RegisterData } from "@shared/schema";
+import { 
+  insertExpenseSchema, 
+  insertBillSchema, 
+  insertIncomeSchema, 
+  insertExpenseCategorySchema, 
+  insertIncomeTypeSchema, 
+  loginSchema, 
+  registerSchema,
+  insertWalletConnectionSchema,
+  insertCategorizationRuleSchema,
+  type LoginData, 
+  type RegisterData 
+} from "@shared/schema";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
-import { users } from "@shared/schema";
+import { users, categorizationRules } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import "./types"; // Import session types
+import { WalletService } from "./services/walletService";
+import { TransactionSyncService } from "./services/transactionSyncService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Expenses routes
@@ -1032,6 +1046,180 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Export bills error:', error);
       res.status(500).json({ message: "Erreur lors de l'export des factures" });
+    }
+  });
+
+  // ==== WALLET INTEGRATION ROUTES ====
+  const walletService = new WalletService();
+  const syncService = new TransactionSyncService();
+
+  // Middleware pour vérifier l'authentification (à adapter selon votre système d'auth)
+  const requireAuth = (req: any, res: any, next: any) => {
+    if (!req.session?.user?.id) {
+      return res.status(401).json({ message: "Authentification requise" });
+    }
+    next();
+  };
+
+  // Routes pour la gestion des connexions de portefeuille
+  app.get("/api/wallets/connections", requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.session.user.id;
+      const connections = await walletService.getUserWalletConnections(userId);
+      res.json(connections);
+    } catch (error) {
+      console.error('Get wallet connections error:', error);
+      res.status(500).json({ message: "Erreur lors de la récupération des connexions" });
+    }
+  });
+
+  app.post("/api/wallets/connections", requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.session.user.id;
+      const validated = insertWalletConnectionSchema.parse({
+        ...req.body,
+        userId
+      });
+      
+      const connection = await walletService.createWalletConnection(validated);
+      res.json(connection);
+    } catch (error) {
+      console.error('Create wallet connection error:', error);
+      res.status(400).json({ message: "Données invalides pour la connexion de portefeuille" });
+    }
+  });
+
+  app.delete("/api/wallets/connections/:id", requireAuth, async (req: any, res) => {
+    try {
+      const connectionId = parseInt(req.params.id);
+      // TODO: Vérifier que la connexion appartient à l'utilisateur
+      await walletService.deleteWalletConnection(connectionId);
+      res.json({ message: "Connexion supprimée avec succès" });
+    } catch (error) {
+      console.error('Delete wallet connection error:', error);
+      res.status(500).json({ message: "Erreur lors de la suppression de la connexion" });
+    }
+  });
+
+  app.put("/api/wallets/connections/:id/status", requireAuth, async (req: any, res) => {
+    try {
+      const connectionId = parseInt(req.params.id);
+      const { isActive } = req.body;
+      await walletService.updateWalletConnectionStatus(connectionId, isActive);
+      res.json({ message: "Statut mis à jour avec succès" });
+    } catch (error) {
+      console.error('Update wallet connection status error:', error);
+      res.status(500).json({ message: "Erreur lors de la mise à jour du statut" });
+    }
+  });
+
+  app.post("/api/wallets/connections/:id/test", requireAuth, async (req: any, res) => {
+    try {
+      const connectionId = parseInt(req.params.id);
+      const result = await walletService.testConnection(connectionId);
+      res.json(result);
+    } catch (error) {
+      console.error('Test wallet connection error:', error);
+      res.status(500).json({ message: "Erreur lors du test de connexion" });
+    }
+  });
+
+  // Routes pour la synchronisation des transactions
+  app.post("/api/wallets/sync", requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.session.user.id;
+      const result = await syncService.autoSyncUserTransactions(userId);
+      res.json(result);
+    } catch (error) {
+      console.error('Sync transactions error:', error);
+      res.status(500).json({ message: "Erreur lors de la synchronisation" });
+    }
+  });
+
+  app.get("/api/wallets/transactions/suggestions", requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.session.user.id;
+      const suggestions = await syncService.getSuggestedMappings(userId);
+      res.json(suggestions);
+    } catch (error) {
+      console.error('Get transaction suggestions error:', error);
+      res.status(500).json({ message: "Erreur lors de la récupération des suggestions" });
+    }
+  });
+
+  app.post("/api/wallets/transactions/:id/import", requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.session.user.id;
+      const transactionId = parseInt(req.params.id);
+      const { type, category, description } = req.body;
+      
+      await syncService.manualImportTransaction(
+        userId, 
+        transactionId, 
+        type, 
+        category, 
+        description
+      );
+      
+      res.json({ message: "Transaction importée avec succès" });
+    } catch (error) {
+      console.error('Manual import transaction error:', error);
+      res.status(500).json({ message: "Erreur lors de l'import manuel" });
+    }
+  });
+
+  app.get("/api/wallets/transactions/unimported", requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.session.user.id;
+      const transactions = await walletService.getUnimportedTransactions(userId);
+      res.json(transactions);
+    } catch (error) {
+      console.error('Get unimported transactions error:', error);
+      res.status(500).json({ message: "Erreur lors de la récupération des transactions" });
+    }
+  });
+
+  // Routes pour les règles de catégorisation
+  app.get("/api/wallets/categorization-rules", requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.session.user.id;
+      const rules = await db.select().from(categorizationRules)
+        .where(eq(categorizationRules.userId, userId));
+      res.json(rules);
+    } catch (error) {
+      console.error('Get categorization rules error:', error);
+      res.status(500).json({ message: "Erreur lors de la récupération des règles" });
+    }
+  });
+
+  app.post("/api/wallets/categorization-rules", requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.session.user.id;
+      const validated = insertCategorizationRuleSchema.parse({
+        ...req.body,
+        userId
+      });
+      
+      const [rule] = await db.insert(categorizationRules)
+        .values(validated)
+        .returning();
+      
+      res.json(rule);
+    } catch (error) {
+      console.error('Create categorization rule error:', error);
+      res.status(400).json({ message: "Données invalides pour la règle de catégorisation" });
+    }
+  });
+
+  app.delete("/api/wallets/categorization-rules/:id", requireAuth, async (req: any, res) => {
+    try {
+      const ruleId = parseInt(req.params.id);
+      await db.delete(categorizationRules)
+        .where(eq(categorizationRules.id, ruleId));
+      res.json({ message: "Règle supprimée avec succès" });
+    } catch (error) {
+      console.error('Delete categorization rule error:', error);
+      res.status(500).json({ message: "Erreur lors de la suppression de la règle" });
     }
   });
 
