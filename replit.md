@@ -115,8 +115,38 @@ Six main application views:
 - **Environment**: Production Node.js environment with PostgreSQL
 - **External Port**: 80 (mapped from internal 5000)
 
+## Security Features
+
+### Encryption Service
+The application includes a secure encryption service (`server/services/encryptionService.ts`) for protecting sensitive API keys and credentials:
+
+**Security Features:**
+- **AES-256-CBC encryption** with proper IV generation (16 bytes random IV per encryption)
+- **Key derivation** using scryptSync to derive 32-byte keys from WALLET_SECRET_KEY
+- **HMAC-SHA256 authentication** for data integrity and authenticity verification
+- **Versioned format** (v1:iv:encrypted:hmac) for future key rotation support
+- **Backward compatibility** to decrypt legacy encrypted data
+- **Timing-safe comparison** to prevent timing attacks on HMAC verification
+
+**Key Features:**
+- Strong secret key validation (minimum 32 characters, complexity checks)
+- API key format validation for Wave and Orange Money providers
+- Secure key masking for logging purposes
+- Proper error handling without information leakage
+
+**Usage:**
+```typescript
+// Encrypt sensitive API keys
+const encrypted = encryptionService.encryptApiKey(apiKey);
+// Decrypt for usage
+const decrypted = encryptionService.decryptApiKey(encrypted);
+// Validate API key formats
+const isValid = encryptionService.validateApiKeyForProvider('wave', apiKey);
+```
+
 ## Changelog
 
+- September 6, 2025. Major security overhaul of EncryptionService: replaced deprecated createCipher with createCipheriv, implemented proper key derivation with scrypt, added HMAC authentication for data integrity, implemented versioned encryption format with backward compatibility, and enhanced API key validation for Wave and Orange Money
 - July 8, 2025. Implemented complete user authentication system with secure login/logout functionality, session management with PostgreSQL storage, and user profile display in sidebar
 - June 26, 2025. Added PostgreSQL database integration, replaced in-memory storage with persistent database storage, and filtered Vite console messages for cleaner development experience
 - June 21, 2025. Enhanced Excel import with drag-and-drop interface and made description column optional
