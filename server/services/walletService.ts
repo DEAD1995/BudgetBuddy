@@ -3,6 +3,7 @@ import { walletConnections, walletTransactions, expenses, income } from '@shared
 import { eq, and } from 'drizzle-orm';
 import { WaveService } from './waveService';
 import { OrangeMoneyService } from './orangeMoneyService';
+import { encryptionService } from './encryptionService';
 import type { 
   WalletConnection, 
   InsertWalletConnection, 
@@ -16,9 +17,22 @@ export class WalletService {
    * Créer une nouvelle connexion de portefeuille
    */
   async createWalletConnection(connection: InsertWalletConnection): Promise<WalletConnection> {
+    // Valider la clé API selon le provider
+    if (!encryptionService.validateApiKeyForProvider(connection.provider, connection.apiKey)) {
+      throw new Error(`Format de clé API invalide pour ${connection.provider}`);
+    }
+
+    // Chiffrer la clé API avant stockage
+    const encryptedConnection = {
+      ...connection,
+      apiKey: encryptionService.encryptApiKey(connection.apiKey)
+    };
+
+    console.log(`Création connexion ${connection.provider} pour utilisateur ${connection.userId} avec clé ${encryptionService.maskApiKey(connection.apiKey)}`);
+
     const [newConnection] = await db
       .insert(walletConnections)
-      .values(connection)
+      .values(encryptedConnection)
       .returning();
     
     return newConnection;
@@ -126,16 +140,27 @@ export class WalletService {
       throw new Error('Connexion de portefeuille introuvable');
     }
 
+    // Déchiffrer la clé API pour utilisation
+    let decryptedApiKey: string;
+    try {
+      decryptedApiKey = encryptionService.decryptApiKey(connection.apiKey);
+    } catch (error) {
+      console.error(`Erreur déchiffrement clé API pour connexion ${connectionId}:`, error);
+      throw new Error('Impossible de déchiffrer la clé API. Reconnexion nécessaire.');
+    }
+
     let externalTransactions: any[] = [];
 
+    console.log(`Synchronisation ${connection.provider} pour connexion ${connectionId} avec clé ${encryptionService.maskApiKey(decryptedApiKey)}`);
+
     if (connection.provider === 'wave') {
-      const waveService = new WaveService(connection.apiKey);
+      const waveService = new WaveService(decryptedApiKey);
       externalTransactions = await waveService.getTransactions(100);
       
     } else if (connection.provider === 'orange_money') {
       // Pour Orange Money, on a besoin du client ID, on peut l'ajouter au schéma plus tard
       // ou le stocker dans un champ supplémentaire
-      const orangeService = new OrangeMoneyService(connection.apiKey, 'client_id_placeholder');
+      const orangeService = new OrangeMoneyService(decryptedApiKey, 'client_id_placeholder');
       externalTransactions = await orangeService.getTransactions(connection.phoneNumber, 100);
     }
 
@@ -235,16 +260,30 @@ export class WalletService {
       return { success: false, message: 'Connexion introuvable' };
     }
 
+    // Déchiffrer la clé API pour le test
+    let decryptedApiKey: string;
+    try {
+      decryptedApiKey = encryptionService.decryptApiKey(connection.apiKey);
+    } catch (error) {
+      console.error(`Erreur déchiffrement clé API pour test connexion ${connectionId}:`, error);
+      return { 
+        success: false, 
+        message: 'Impossible de déchiffrer la clé API. Reconnexion nécessaire.' 
+      };
+    }
+
+    console.log(`Test connexion ${connection.provider} pour connexion ${connectionId} avec clé ${encryptionService.maskApiKey(decryptedApiKey)}`);
+
     try {
       if (connection.provider === 'wave') {
-        const waveService = new WaveService(connection.apiKey);
+        const waveService = new WaveService(decryptedApiKey);
         const isValid = await waveService.validateApiKey();
         return { 
           success: isValid, 
           message: isValid ? 'Connexion Wave réussie' : 'Clé API Wave invalide' 
         };
       } else if (connection.provider === 'orange_money') {
-        const orangeService = new OrangeMoneyService(connection.apiKey, 'client_id_placeholder');
+        const orangeService = new OrangeMoneyService(decryptedApiKey, 'client_id_placeholder');
         const isValid = await orangeService.validateCredentials();
         return { 
           success: isValid, 
