@@ -69,7 +69,7 @@ export default function WalletsPage() {
   // Mutations
   const createConnectionMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("/api/wallets/connections", "POST", data);
+      return await apiRequest("POST", "/api/wallets/connections", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/wallets/connections"] });
@@ -91,7 +91,7 @@ export default function WalletsPage() {
 
   const deleteConnectionMutation = useMutation({
     mutationFn: async (id: number) => {
-      return await apiRequest(`/api/wallets/connections/${id}`, "DELETE");
+      return await apiRequest("DELETE", `/api/wallets/connections/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/wallets/connections"] });
@@ -111,7 +111,7 @@ export default function WalletsPage() {
 
   const toggleConnectionMutation = useMutation({
     mutationFn: async ({ id, isActive }: { id: number; isActive: boolean }) => {
-      return await apiRequest(`/api/wallets/connections/${id}/status`, "PUT", { isActive });
+      return await apiRequest("PUT", `/api/wallets/connections/${id}/status`, { isActive });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/wallets/connections"] });
@@ -131,7 +131,7 @@ export default function WalletsPage() {
 
   const testConnectionMutation = useMutation({
     mutationFn: async (id: number): Promise<{ success: boolean; message: string }> => {
-      const response = await apiRequest(`/api/wallets/connections/${id}/test`, "POST");
+      const response = await apiRequest("POST", `/api/wallets/connections/${id}/test`);
       return response.json();
     },
     onSuccess: (result: { success: boolean; message: string }) => {
@@ -152,7 +152,7 @@ export default function WalletsPage() {
 
   const syncTransactionsMutation = useMutation({
     mutationFn: async (): Promise<SyncResult> => {
-      const response = await apiRequest("/api/wallets/sync", "POST");
+      const response = await apiRequest("POST", "/api/wallets/sync");
       return response.json();
     },
     onSuccess: (result: SyncResult) => {
