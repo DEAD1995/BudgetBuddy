@@ -5,6 +5,7 @@ import { type Income } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { IncomeForm } from "@/components/income-form";
+import { ExcelExport } from "@/components/excel-export";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -122,6 +123,7 @@ export default function Income() {
               >
                 Par mois
               </Button>
+              <ExcelExport type="income" variant="outline" size="sm" className="text-xs sm:text-sm" />
             </div>
           </div>
           

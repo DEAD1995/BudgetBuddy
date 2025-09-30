@@ -1049,6 +1049,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/export/income/:year?/:month?", async (req, res) => {
+    try {
+      const year = req.params.year ? parseInt(req.params.year) : undefined;
+      const month = req.params.month ? parseInt(req.params.month) : undefined;
+      
+      let incomes;
+      if (year && month) {
+        incomes = await storage.getIncomeByMonth(year, month);
+      } else {
+        incomes = await storage.getIncome();
+      }
+
+      // Create workbook and worksheet
+      const workbook = XLSX.utils.book_new();
+      
+      // Prepare data for Excel
+      const excelData = incomes.map(income => ({
+        'Date': income.date,
+        'Montant (FCFA)': parseFloat(income.amount),
+        'Description': income.description,
+        'Type': income.type
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(excelData);
+      
+      // Set column widths
+      worksheet['!cols'] = [
+        { width: 12 }, // Date
+        { width: 15 }, // Montant
+        { width: 30 }, // Description
+        { width: 20 }  // Type
+      ];
+      
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Revenus');
+      
+      // Generate Excel buffer
+      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      
+      // Set response headers
+      const filename = year && month 
+        ? `revenus_${year}_${month.toString().padStart(2, '0')}.xlsx`
+        : `revenus_${new Date().toISOString().split('T')[0]}.xlsx`;
+        
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      
+      res.send(excelBuffer);
+    } catch (error) {
+      console.error('Export income error:', error);
+      res.status(500).json({ message: "Erreur lors de l'export des revenus" });
+    }
+  });
+
   // ==== WALLET INTEGRATION ROUTES ====
   const walletService = new WalletService();
   const syncService = new TransactionSyncService();

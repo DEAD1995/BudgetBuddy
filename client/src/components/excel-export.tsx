@@ -20,7 +20,7 @@ import { getCurrentMonth, getMonthName } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 interface ExcelExportProps {
-  type: 'expenses' | 'bills';
+  type: 'expenses' | 'bills' | 'income';
   variant?: 'default' | 'outline' | 'ghost';
   size?: 'sm' | 'default' | 'lg';
   className?: string;
@@ -72,7 +72,7 @@ export function ExcelExport({ type, variant = 'default', size = 'default', class
       
       toast({
         title: "Export réussi",
-        description: `Le fichier Excel des ${type === 'expenses' ? 'dépenses' : 'factures'} a été téléchargé.`,
+        description: `Le fichier Excel des ${type === 'expenses' ? 'dépenses' : type === 'bills' ? 'factures' : 'revenus'} a été téléchargé.`,
       });
       
       setIsOpen(false);
@@ -87,11 +87,13 @@ export function ExcelExport({ type, variant = 'default', size = 'default', class
     }
   };
 
-  const buttonText = type === 'expenses' ? 'Exporter Dépenses' : 'Exporter Factures';
-  const dialogTitle = type === 'expenses' ? 'Exporter les Dépenses' : 'Exporter les Factures';
+  const buttonText = type === 'expenses' ? 'Exporter Dépenses' : type === 'bills' ? 'Exporter Factures' : 'Exporter Revenus';
+  const dialogTitle = type === 'expenses' ? 'Exporter les Dépenses' : type === 'bills' ? 'Exporter les Factures' : 'Exporter les Revenus';
   const dialogDescription = type === 'expenses' 
     ? 'Téléchargez vos dépenses au format Excel pour analyse ou archivage.'
-    : 'Téléchargez vos factures au format Excel pour analyse ou archivage.';
+    : type === 'bills'
+    ? 'Téléchargez vos factures au format Excel pour analyse ou archivage.'
+    : 'Téléchargez vos revenus au format Excel pour analyse ou archivage.';
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
