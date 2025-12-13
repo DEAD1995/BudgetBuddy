@@ -1294,6 +1294,187 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bilan Annuel route - Annual financial report
+  app.get("/api/bilan/:year", async (req, res) => {
+    try {
+      const year = parseInt(req.params.year);
+      
+      if (isNaN(year) || year < 1900 || year > 2100) {
+        return res.status(400).json({ message: "Année invalide" });
+      }
+
+      // Récupérer les données pour chaque mois de l'année
+      const monthlyData = [];
+      let totalExpenses = 0;
+      let totalBills = 0;
+      let totalIncome = 0;
+
+      const allExpenses = [];
+      const allBills = [];
+      const allIncome = [];
+
+      for (let month = 1; month <= 12; month++) {
+        const expenses = await storage.getExpensesByMonth(year, month);
+        const bills = await storage.getBillsByMonth(year, month);
+        const income = await storage.getIncomeByMonth(year, month);
+
+        const monthExpenses = expenses.reduce((sum, e) => sum + parseFloat(e.amount), 0);
+        const monthBills = bills.reduce((sum, b) => sum + parseFloat(b.amount), 0);
+        const monthIncome = income.reduce((sum, i) => sum + parseFloat(i.amount), 0);
+
+        totalExpenses += monthExpenses;
+        totalBills += monthBills;
+        totalIncome += monthIncome;
+
+        allExpenses.push(...expenses);
+        allBills.push(...bills);
+        allIncome.push(...income);
+
+        monthlyData.push({
+          month,
+          monthName: new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(year, month - 1)),
+          expenses: monthExpenses,
+          bills: monthBills,
+          income: monthIncome,
+          balance: monthIncome - monthExpenses - monthBills
+        });
+      }
+
+      // Calcul des catégories de dépenses
+      const expensesByCategory: Record<string, number> = {};
+      for (const expense of allExpenses) {
+        const category = expense.category || 'autres';
+        expensesByCategory[category] = (expensesByCategory[category] || 0) + parseFloat(expense.amount);
+      }
+
+      // Calcul des types de factures
+      const billsByType: Record<string, number> = {};
+      for (const bill of allBills) {
+        const type = bill.type || 'autre';
+        billsByType[type] = (billsByType[type] || 0) + parseFloat(bill.amount);
+      }
+
+      // Calcul des types de revenus
+      const incomeByType: Record<string, number> = {};
+      for (const inc of allIncome) {
+        const type = inc.type || 'autre';
+        incomeByType[type] = (incomeByType[type] || 0) + parseFloat(inc.amount);
+      }
+
+      const balance = totalIncome - totalExpenses - totalBills;
+      const savingsRate = totalIncome > 0 ? ((balance / totalIncome) * 100).toFixed(1) : "0";
+
+      res.json({
+        year,
+        summary: {
+          totalExpenses: totalExpenses.toFixed(2),
+          totalBills: totalBills.toFixed(2),
+          totalIncome: totalIncome.toFixed(2),
+          balance: balance.toFixed(2),
+          savingsRate: parseFloat(savingsRate)
+        },
+        monthlyData,
+        categories: {
+          expenses: expensesByCategory,
+          bills: billsByType,
+          income: incomeByType
+        },
+        details: {
+          expenses: allExpenses,
+          bills: allBills,
+          income: allIncome
+        }
+      });
+    } catch (error) {
+      console.error('Error fetching annual report:', error);
+      res.status(500).json({ message: "Erreur lors de la récupération du bilan annuel" });
+    }
+  });
+
+  // Export Excel du bilan annuel
+  app.get("/api/export/bilan/:year", async (req, res) => {
+    try {
+      const year = parseInt(req.params.year);
+      
+      if (isNaN(year) || year < 1900 || year > 2100) {
+        return res.status(400).json({ message: "Année invalide" });
+      }
+
+      const allExpenses = [];
+      const allBills = [];
+      const allIncome = [];
+      const monthlyData = [];
+
+      for (let month = 1; month <= 12; month++) {
+        const expenses = await storage.getExpensesByMonth(year, month);
+        const bills = await storage.getBillsByMonth(year, month);
+        const income = await storage.getIncomeByMonth(year, month);
+
+        allExpenses.push(...expenses);
+        allBills.push(...bills);
+        allIncome.push(...income);
+
+        const monthExpenses = expenses.reduce((sum, e) => sum + parseFloat(e.amount), 0);
+        const monthBills = bills.reduce((sum, b) => sum + parseFloat(b.amount), 0);
+        const monthIncome = income.reduce((sum, i) => sum + parseFloat(i.amount), 0);
+
+        monthlyData.push({
+          Mois: new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(year, month - 1)),
+          Revenus: monthIncome,
+          Dépenses: monthExpenses,
+          Factures: monthBills,
+          Balance: monthIncome - monthExpenses - monthBills
+        });
+      }
+
+      // Créer le workbook Excel avec plusieurs feuilles
+      const wb = XLSX.utils.book_new();
+
+      // Feuille 1: Résumé mensuel
+      const wsSummary = XLSX.utils.json_to_sheet(monthlyData);
+      XLSX.utils.book_append_sheet(wb, wsSummary, "Résumé Mensuel");
+
+      // Feuille 2: Dépenses détaillées
+      const expensesData = allExpenses.map(e => ({
+        Date: e.date,
+        Description: e.description,
+        Catégorie: e.category,
+        Montant: parseFloat(e.amount)
+      }));
+      const wsExpenses = XLSX.utils.json_to_sheet(expensesData);
+      XLSX.utils.book_append_sheet(wb, wsExpenses, "Dépenses");
+
+      // Feuille 3: Factures détaillées
+      const billsData = allBills.map(b => ({
+        Date: b.date,
+        Description: b.description,
+        Type: b.type,
+        Montant: parseFloat(b.amount)
+      }));
+      const wsBills = XLSX.utils.json_to_sheet(billsData);
+      XLSX.utils.book_append_sheet(wb, wsBills, "Factures");
+
+      // Feuille 4: Revenus détaillés
+      const incomeData = allIncome.map(i => ({
+        Date: i.date,
+        Description: i.description,
+        Type: i.type,
+        Montant: parseFloat(i.amount)
+      }));
+      const wsIncome = XLSX.utils.json_to_sheet(incomeData);
+      XLSX.utils.book_append_sheet(wb, wsIncome, "Revenus");
+
+      const buffer = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+
+      res.setHeader("Content-Disposition", `attachment; filename="bilan-annuel-${year}.xlsx"`);
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.send(buffer);
+    } catch (error) {
+      console.error('Error exporting annual report:', error);
+      res.status(500).json({ message: "Erreur lors de l'export du bilan annuel" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

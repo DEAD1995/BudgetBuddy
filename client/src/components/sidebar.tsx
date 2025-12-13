@@ -14,7 +14,8 @@ import {
   Menu,
   ChevronLeft,
   LogOut,
-  User
+  User,
+  Calendar
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -26,6 +27,7 @@ const navigation = [
   { name: "Revenus", href: "/income", icon: TrendingUp },
   { name: "Portefeuilles", href: "/wallets", icon: Smartphone },
   { name: "Rapports", href: "/reports", icon: BarChart3 },
+  { name: "Bilan Annuel", href: "/annual-report", icon: Calendar },
   { name: "Historique", href: "/history", icon: History },
 ];
 
