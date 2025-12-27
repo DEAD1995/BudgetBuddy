@@ -1,4 +1,4 @@
-import { type Expense, type Bill, type Income, type ExpenseCategory, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type Transaction, type MonthlyStats, type CategoryBreakdown } from "@shared/schema";
+import { type Expense, type Bill, type Income, type ExpenseCategory, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type Transaction, type MonthlyStats, type CategoryBreakdown, type ExpenseForecast, type InsertExpenseForecast } from "@shared/schema";
 import { DatabaseStorage } from "./database-storage";
 
 export interface IStorage {
@@ -34,6 +34,13 @@ export interface IStorage {
   getExpenseCategories(): Promise<ExpenseCategory[]>;
   updateExpenseCategory(id: number, category: Partial<InsertExpenseCategory>): Promise<ExpenseCategory | undefined>;
   deleteExpenseCategory(id: number): Promise<boolean>;
+
+  // Expense Forecasts
+  createExpenseForecast(forecast: InsertExpenseForecast): Promise<ExpenseForecast>;
+  getExpenseForecasts(): Promise<ExpenseForecast[]>;
+  getExpenseForecastsByMonth(year: number, month: number): Promise<ExpenseForecast[]>;
+  updateExpenseForecast(id: number, forecast: Partial<InsertExpenseForecast>): Promise<ExpenseForecast | undefined>;
+  deleteExpenseForecast(id: number): Promise<boolean>;
 }
 
 export const storage = new DatabaseStorage();

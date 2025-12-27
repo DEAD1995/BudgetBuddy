@@ -24,6 +24,7 @@ import Reports from "@/pages/reports";
 import History from "@/pages/history";
 import Wallets from "@/pages/wallets";
 import AnnualReport from "@/pages/annual-report";
+import ExpenseBudget from "@/pages/expense-budget";
 import NotFound from "@/pages/not-found";
 
 function AuthenticatedApp() {
@@ -53,6 +54,7 @@ function AuthenticatedApp() {
             <Route path="/history" component={History} />
             <Route path="/wallets" component={Wallets} />
             <Route path="/annual-report" component={AnnualReport} />
+            <Route path="/expense-budget" component={ExpenseBudget} />
             <Route component={NotFound} />
           </Switch>
         </div>
