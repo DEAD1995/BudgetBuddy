@@ -16,6 +16,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -183,6 +184,9 @@ export default function ExpenseBudget() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>{editingId ? "Modifier" : "Ajouter"} une Prévision</DialogTitle>
+              <DialogDescription>
+                {editingId ? "Mettez à jour les détails de votre prévision de dépense" : "Ajoutez une nouvelle prévision de dépense pour ce mois"}
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div>
