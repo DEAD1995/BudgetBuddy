@@ -922,6 +922,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/auth/auto-login", async (req, res) => {
+    try {
+      const demoEmail = "demo@budget.local";
+      const demoPassword = "DemoUser123!";
+      
+      // Check if demo user exists
+      let [demoUser] = await db.select().from(users).where(eq(users.email, demoEmail));
+      
+      // Create demo user if doesn't exist
+      if (!demoUser) {
+        const hashedPassword = await bcrypt.hash(demoPassword, 10);
+        [demoUser] = await db.insert(users).values({
+          id: `demo-user-${Date.now()}`,
+          email: demoEmail,
+          firstName: "Utilisateur",
+          lastName: "Démo",
+          password: hashedPassword,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }).returning();
+      }
+      
+      // Establish session
+      req.session.userId = demoUser.id;
+      
+      res.json({
+        success: true,
+        user: {
+          id: demoUser.id,
+          email: demoUser.email,
+          firstName: demoUser.firstName,
+          lastName: demoUser.lastName
+        }
+      });
+    } catch (error) {
+      console.error('Auto-login error:', error);
+      res.status(500).json({ message: "Erreur lors de l'authentification automatique" });
+    }
+  });
+
   app.post("/api/auth/logout", (req, res) => {
     req.session.destroy((err) => {
       if (err) {

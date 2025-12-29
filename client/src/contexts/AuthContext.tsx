@@ -28,22 +28,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const checkAuthStatus = async () => {
     try {
-      const response = await fetch('/api/auth/me', {
-        method: 'GET',
+      // First, try to auto-login with demo user
+      const autoLoginResponse = await fetch('/api/auth/auto-login', {
+        method: 'POST',
         credentials: 'include'
       });
       
-      if (response.ok) {
-        const data = await response.json();
-        if (data.authenticated) {
-          // For now, we'll use placeholder user data
-          // In a real app, this would come from the API
-          setUser({
-            id: data.userId,
-            email: "admin@budget.com",
-            firstName: "Admin",
-            lastName: "Budget"
-          });
+      if (autoLoginResponse.ok) {
+        const data = await autoLoginResponse.json();
+        setUser(data.user);
+      } else {
+        // Fallback to checking current auth status
+        const response = await fetch('/api/auth/me', {
+          method: 'GET',
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          if (data.authenticated) {
+            setUser({
+              id: data.userId,
+              email: "admin@budget.com",
+              firstName: "Admin",
+              lastName: "Budget"
+            });
+          }
         }
       }
     } catch (error) {
