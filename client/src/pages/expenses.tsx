@@ -270,12 +270,6 @@ export default function Expenses() {
               <span className="hidden sm:inline">Gérer les</span> Catégories
             </Button>
           </Link>
-          <Link href="/expense-forecasts">
-            <Button size="sm" className="gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0 text-xs sm:text-sm">
-              <Target className="h-3 w-3 sm:h-4 sm:w-4" />
-              Prévisions
-            </Button>
-          </Link>
           <ExcelImport />
           <ExcelExport type="expenses" variant="outline" size="sm" className="text-xs sm:text-sm" />
         </div>
