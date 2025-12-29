@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { 
   Select,
   SelectContent,
@@ -457,6 +457,9 @@ export default function Expenses() {
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Modifier la dépense</DialogTitle>
+            <DialogDescription>
+              Mettez à jour les détails de votre dépense
+            </DialogDescription>
           </DialogHeader>
           {editingExpense && (
             <EditExpenseForm

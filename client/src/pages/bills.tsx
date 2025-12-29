@@ -21,6 +21,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -408,6 +409,9 @@ function EditBillDialog({
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Modifier la Facture</DialogTitle>
+          <DialogDescription>
+            Mettez à jour les détails de votre facture
+          </DialogDescription>
         </DialogHeader>
         
         <Form {...form}>

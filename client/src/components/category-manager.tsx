@@ -20,6 +20,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -168,6 +169,9 @@ export function CategoryManager() {
                 <DialogTitle>
                   {editingCategory ? "Modifier la catégorie" : "Nouvelle catégorie"}
                 </DialogTitle>
+                <DialogDescription>
+                  {editingCategory ? "Mettez à jour le nom de la catégorie" : "Créez une nouvelle catégorie de dépenses"}
+                </DialogDescription>
               </DialogHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
