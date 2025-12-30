@@ -121,15 +121,6 @@ export const categorizationRules = pgTable("categorization_rules", {
   categoryIdx: index("categorization_rules_category_idx").on(table.category),
 }));
 
-export const expenseForecasts = pgTable("expense_forecasts", {
-  id: serial("id").primaryKey(),
-  date: date("date").notNull(),
-  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
-  description: text("description"),
-  category: text("category").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
 export const insertExpenseSchema = createInsertSchema(expenses).omit({
   id: true,
   createdAt: true,
@@ -185,11 +176,6 @@ export const insertCategorizationRuleSchema = createInsertSchema(categorizationR
   createdAt: true,
 });
 
-export const insertExpenseForecastSchema = createInsertSchema(expenseForecasts).omit({
-  id: true,
-  createdAt: true,
-});
-
 export const loginSchema = z.object({
   email: z.string().email("Email invalide"),
   password: z.string().min(1, "Mot de passe requis"),
@@ -236,8 +222,6 @@ export type WalletTransaction = typeof walletTransactions.$inferSelect;
 export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSchema>;
 export type CategorizationRule = typeof categorizationRules.$inferSelect;
 export type InsertCategorizationRule = z.infer<typeof insertCategorizationRuleSchema>;
-export type ExpenseForecast = typeof expenseForecasts.$inferSelect;
-export type InsertExpenseForecast = z.infer<typeof insertExpenseForecastSchema>;
 
 export type Transaction = {
   id: number;

@@ -1,4 +1,4 @@
-import { expenses, bills, income, expenseCategories, incomeTypes, billTypes, expenseForecasts, type Expense, type Bill, type Income, type ExpenseCategory, type IncomeType, type BillType, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type InsertIncomeType, type InsertBillType, type Transaction, type MonthlyStats, type CategoryBreakdown, type ExpenseForecast, type InsertExpenseForecast } from "@shared/schema";
+import { expenses, bills, income, expenseCategories, incomeTypes, billTypes, type Expense, type Bill, type Income, type ExpenseCategory, type IncomeType, type BillType, type InsertExpense, type InsertBill, type InsertIncome, type InsertExpenseCategory, type InsertIncomeType, type InsertBillType, type Transaction, type MonthlyStats, type CategoryBreakdown } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
 export interface IStorage {
@@ -429,35 +429,4 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Expense Forecasts methods
-  async createExpenseForecast(forecastData: InsertExpenseForecast): Promise<ExpenseForecast> {
-    const [forecast] = await db.insert(expenseForecasts).values(forecastData).returning();
-    return forecast;
-  }
-
-  async getExpenseForecasts(): Promise<ExpenseForecast[]> {
-    return await db.select().from(expenseForecasts).orderBy(sql`${expenseForecasts.date} DESC`);
-  }
-
-  async getExpenseForecastsByMonth(year: number, month: number): Promise<ExpenseForecast[]> {
-    return await db.select().from(expenseForecasts)
-      .where(and(
-        sql`EXTRACT(YEAR FROM ${expenseForecasts.date}) = ${year}`,
-        sql`EXTRACT(MONTH FROM ${expenseForecasts.date}) = ${month}`
-      ))
-      .orderBy(expenseForecasts.date);
-  }
-
-  async updateExpenseForecast(id: number, forecastData: Partial<InsertExpenseForecast>): Promise<ExpenseForecast | undefined> {
-    const [forecast] = await db.update(expenseForecasts)
-      .set(forecastData)
-      .where(eq(expenseForecasts.id, id))
-      .returning();
-    return forecast || undefined;
-  }
-
-  async deleteExpenseForecast(id: number): Promise<boolean> {
-    const result = await db.delete(expenseForecasts).where(eq(expenseForecasts.id, id));
-    return (result.rowCount ?? 0) > 0;
-  }
 }

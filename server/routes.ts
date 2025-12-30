@@ -12,7 +12,6 @@ import {
   registerSchema,
   insertWalletConnectionSchema,
   insertCategorizationRuleSchema,
-  insertExpenseForecastSchema,
   type LoginData, 
   type RegisterData 
 } from "@shared/schema";
@@ -1332,64 +1331,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Delete categorization rule error:', error);
       res.status(500).json({ message: "Erreur lors de la suppression de la règle" });
-    }
-  });
-
-  // Expense Forecasts routes
-  app.get("/api/expense-forecasts", async (req, res) => {
-    try {
-      const forecasts = await storage.getExpenseForecasts();
-      res.json(forecasts);
-    } catch (error) {
-      res.status(500).json({ message: "Erreur lors de la récupération des prévisions" });
-    }
-  });
-
-  app.get("/api/expense-forecasts/:year/:month", async (req, res) => {
-    try {
-      const year = parseInt(req.params.year);
-      const month = parseInt(req.params.month);
-      const forecasts = await storage.getExpenseForecastsByMonth(year, month);
-      res.json(forecasts);
-    } catch (error) {
-      res.status(500).json({ message: "Erreur lors de la récupération des prévisions du mois" });
-    }
-  });
-
-  app.post("/api/expense-forecasts", async (req, res) => {
-    try {
-      const validated = insertExpenseForecastSchema.parse(req.body);
-      const forecast = await storage.createExpenseForecast(validated);
-      res.json(forecast);
-    } catch (error) {
-      res.status(400).json({ message: "Données invalides pour la prévision" });
-    }
-  });
-
-  app.put("/api/expense-forecasts/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const validated = insertExpenseForecastSchema.partial().parse(req.body);
-      const forecast = await storage.updateExpenseForecast(id, validated);
-      if (!forecast) {
-        return res.status(404).json({ message: "Prévision non trouvée" });
-      }
-      res.json(forecast);
-    } catch (error) {
-      res.status(400).json({ message: "Données invalides pour la mise à jour" });
-    }
-  });
-
-  app.delete("/api/expense-forecasts/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const success = await storage.deleteExpenseForecast(id);
-      if (!success) {
-        return res.status(404).json({ message: "Prévision non trouvée" });
-      }
-      res.json({ message: "Prévision supprimée avec succès" });
-    } catch (error) {
-      res.status(500).json({ message: "Erreur lors de la suppression" });
     }
   });
 
