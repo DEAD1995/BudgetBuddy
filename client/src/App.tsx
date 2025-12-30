@@ -13,6 +13,7 @@ import { Loader2 } from "lucide-react";
 import Dashboard from "@/pages/dashboard";
 import Expenses from "@/pages/expenses";
 import ExpenseCategories from "@/pages/expense-categories";
+import ExpenseForecasts from "@/pages/expense-forecasts";
 import Forecasts from "@/pages/forecasts";
 import Bills from "@/pages/bills";
 import BillForecasts from "@/pages/bill-forecasts";
@@ -40,6 +41,7 @@ function AuthenticatedApp() {
             <Route path="/" component={Dashboard} />
             <Route path="/expenses" component={Expenses} />
             <Route path="/expense-categories" component={ExpenseCategories} />
+            <Route path="/expense-forecasts" component={ExpenseForecasts} />
             <Route path="/forecasts" component={Forecasts} />
             <Route path="/bills" component={Bills} />
             <Route path="/bill-forecasts" component={BillForecasts} />
