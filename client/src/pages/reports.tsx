@@ -12,7 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CategoryChart } from "@/components/charts/category-chart";
-import { Download, ArrowUp, ArrowDown } from "lucide-react";
+import { Download, ArrowUp, ArrowDown, Calendar } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Reports() {
   const { year: currentYear, month: currentMonth } = getCurrentMonth();
@@ -64,9 +65,17 @@ export default function Reports() {
 
   return (
     <div className="space-y-4 sm:space-y-6 w-full overflow-hidden">
-      <div className="px-3 sm:px-4 lg:px-8">
-        <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Rapports Mensuels</h2>
-        <p className="text-gray-600 mt-2 text-sm sm:text-base">Bilans automatiques et comparaisons</p>
+      <div className="px-3 sm:px-4 lg:px-8 flex flex-col sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <div>
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Rapports Mensuels</h2>
+          <p className="text-gray-600 mt-2 text-sm sm:text-base">Bilans automatiques et comparaisons</p>
+        </div>
+        <Link href="/annual-report">
+          <Button variant="outline" size="sm" className="gap-2 text-xs sm:text-sm mt-4 sm:mt-0">
+            <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">Bilan</span> Annuel
+          </Button>
+        </Link>
       </div>
 
       {/* Month Selector */}

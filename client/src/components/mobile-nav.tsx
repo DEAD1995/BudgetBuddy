@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X, LogOut, Home, CreditCard, Receipt, TrendingUp, BarChart3, History, User, Calendar } from "lucide-react";
+import { Menu, X, LogOut, Home, CreditCard, Receipt, TrendingUp, BarChart3, History, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -17,7 +17,6 @@ const menuItems = [
   { icon: Receipt, label: "Factures", href: "/bills" },
   { icon: TrendingUp, label: "Revenus", href: "/income" },
   { icon: BarChart3, label: "Rapports", href: "/reports" },
-  { icon: Calendar, label: "Bilan Annuel", href: "/annual-report" },
   { icon: History, label: "Historique", href: "/history" },
 ];
 
