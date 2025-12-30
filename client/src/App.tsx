@@ -21,7 +21,6 @@ import Income from "@/pages/income";
 import IncomeTypes from "@/pages/income-types";
 import Reports from "@/pages/reports";
 import History from "@/pages/history";
-import Wallets from "@/pages/wallets";
 import AnnualReport from "@/pages/annual-report";
 import NotFound from "@/pages/not-found";
 
@@ -49,7 +48,6 @@ function AuthenticatedApp() {
             <Route path="/income-types" component={IncomeTypes} />
             <Route path="/reports" component={Reports} />
             <Route path="/history" component={History} />
-            <Route path="/wallets" component={Wallets} />
             <Route path="/annual-report" component={AnnualReport} />
             <Route component={NotFound} />
           </Switch>
