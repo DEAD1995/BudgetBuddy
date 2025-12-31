@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CategoryChart } from "@/components/charts/category-chart";
+import { BudgetComparison } from "@/components/budget-comparison";
 import { Download, ArrowUp, ArrowDown, Calendar } from "lucide-react";
 import { Link } from "wouter";
 
@@ -119,6 +120,11 @@ export default function Reports() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Budget Comparison: Real vs Forecasted */}
+      <div className="mx-3 sm:mx-4 lg:mx-8">
+        <BudgetComparison year={selectedYear} month={selectedMonth} />
+      </div>
 
       {/* Monthly Report */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 mx-3 sm:mx-4 lg:mx-8">
