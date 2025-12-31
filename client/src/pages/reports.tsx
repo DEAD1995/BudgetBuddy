@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentMonth, getMonthName, formatCurrency } from "@/lib/utils";
 import { type MonthlyStats, type CategoryBreakdown } from "@shared/schema";
@@ -15,30 +15,10 @@ import { CategoryChart } from "@/components/charts/category-chart";
 import { Download, ArrowUp, ArrowDown, Calendar } from "lucide-react";
 import { Link } from "wouter";
 
-interface BillForecast {
-  type: string;
-  plannedAmount: number;
-}
-
-interface ExpenseForecast {
-  category: string;
-  plannedAmount: number;
-}
-
 export default function Reports() {
   const { year: currentYear, month: currentMonth } = getCurrentMonth();
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
-  const [billForecasts, setBillForecasts] = useState<BillForecast[]>([]);
-  const [expenseForecasts, setExpenseForecasts] = useState<ExpenseForecast[]>([]);
-
-  // Charger les prévisions depuis localStorage
-  useEffect(() => {
-    const savedBillForecasts = localStorage.getItem('billForecasts');
-    const savedExpenseForecasts = localStorage.getItem('expenseForecasts');
-    if (savedBillForecasts) setBillForecasts(JSON.parse(savedBillForecasts));
-    if (savedExpenseForecasts) setExpenseForecasts(JSON.parse(savedExpenseForecasts));
-  }, []);
 
   const { data: stats, isLoading } = useQuery<MonthlyStats>({
     queryKey: [`/api/stats/${selectedYear}/${selectedMonth}`],
@@ -82,14 +62,6 @@ export default function Reports() {
   const incomeChange = prevStats ? getPercentageChange(stats?.totalIncome || 0, prevStats.totalIncome) : 0;
   const expenseChange = prevStats ? getPercentageChange((stats?.totalExpenses || 0) + (stats?.totalBills || 0), prevStats.totalExpenses + prevStats.totalBills) : 0;
   const balanceChange = prevStats ? getPercentageChange(stats?.balance || 0, prevStats.balance) : 0;
-
-  // Calcul des prévisions vs réalité
-  const totalExpenseForecasts = expenseForecasts.reduce((sum, f) => sum + f.plannedAmount, 0);
-  const totalBillForecasts = billForecasts.reduce((sum, f) => sum + f.plannedAmount, 0);
-  const totalPlanned = totalExpenseForecasts + totalBillForecasts;
-  const totalActual = (stats?.totalExpenses || 0) + (stats?.totalBills || 0);
-  const difference = totalActual - totalPlanned;
-  const percentageDifference = totalPlanned > 0 ? (difference / totalPlanned) * 100 : 0;
 
   return (
     <div className="space-y-4 sm:space-y-6 w-full overflow-hidden">
@@ -149,7 +121,7 @@ export default function Reports() {
       </Card>
 
       {/* Monthly Report */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 mx-3 sm:mx-4 lg:mx-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 mx-3 sm:mx-4 lg:mx-8">
         <Card>
           <CardHeader>
             <CardTitle>Bilan Mensuel</CardTitle>
@@ -186,45 +158,12 @@ export default function Reports() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Prévisions vs Réalité</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                <span className="text-gray-600">Total Prévu</span>
-                <span className="font-semibold text-blue-600">
-                  {formatCurrency(totalPlanned)}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                <span className="text-gray-600">Total Réel</span>
-                <span className="font-semibold text-orange-600">
-                  {formatCurrency(totalActual)}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-3 bg-gray-50 rounded-lg px-4">
-                <span className="font-semibold text-gray-900">Écart</span>
-                <div className="flex items-center gap-2">
-                  <span className={`font-bold text-lg ${difference > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                    {formatCurrency(Math.abs(difference))}
-                  </span>
-                  <span className={`text-sm font-medium ${difference > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                    {difference > 0 ? '+' : ''}{percentageDifference.toFixed(1)}%
-                  </span>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
             <CardTitle>Comparaison Mensuelle</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div className="flex justify-between items-center py-2">
-                <span className="text-gray-600">Revenus</span>
+                <span className="text-gray-600">Revenus vs mois précédent</span>
                 <div className="flex items-center">
                   <span className={`font-medium ${incomeChange >= 0 ? 'text-success' : 'text-destructive'}`}>
                     {incomeChange >= 0 ? '+' : ''}{incomeChange.toFixed(1)}%
@@ -237,7 +176,7 @@ export default function Reports() {
                 </div>
               </div>
               <div className="flex justify-between items-center py-2">
-                <span className="text-gray-600">Dépenses</span>
+                <span className="text-gray-600">Dépenses vs mois précédent</span>
                 <div className="flex items-center">
                   <span className={`font-medium ${expenseChange <= 0 ? 'text-success' : 'text-destructive'}`}>
                     {expenseChange >= 0 ? '+' : ''}{expenseChange.toFixed(1)}%
@@ -250,7 +189,7 @@ export default function Reports() {
                 </div>
               </div>
               <div className="flex justify-between items-center py-2">
-                <span className="text-gray-600">Solde</span>
+                <span className="text-gray-600">Solde vs mois précédent</span>
                 <div className="flex items-center">
                   <span className={`font-medium ${balanceChange >= 0 ? 'text-success' : 'text-destructive'}`}>
                     {balanceChange >= 0 ? '+' : ''}{balanceChange.toFixed(1)}%
