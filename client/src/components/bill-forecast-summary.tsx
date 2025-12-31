@@ -33,11 +33,12 @@ export function BillForecastSummary() {
   const [forecasts, setForecasts] = useState<BillForecast[]>([]);
   const [newForecast, setNewForecast] = useState<Partial<BillForecast>>({
     type: '',
-    plannedAmount: 0,
+    plannedAmount: undefined,
     description: '',
     date: ''
   });
   const [isAddingForecast, setIsAddingForecast] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Récupérer les types de factures depuis la base de données
   const { data: billTypes } = useQuery<BillType[]>({
@@ -59,7 +60,7 @@ export function BillForecastSummary() {
   };
 
   const addForecast = () => {
-    if (!newForecast.type || !newForecast.plannedAmount) {
+    if (!newForecast.type || newForecast.plannedAmount === undefined || newForecast.plannedAmount === 0) {
       toast({
         title: "Erreur",
         description: "Veuillez renseigner le type et le montant prévu.",
@@ -70,7 +71,7 @@ export function BillForecastSummary() {
 
     const forecast: BillForecast = {
       type: newForecast.type,
-      plannedAmount: newForecast.plannedAmount,
+      plannedAmount: Number(newForecast.plannedAmount),
       actualAmount: 0,
       percentage: 0,
       description: newForecast.description || '',
@@ -80,8 +81,9 @@ export function BillForecastSummary() {
     const updatedForecasts = [...forecasts, forecast];
     saveForecasts(updatedForecasts);
     
-    setNewForecast({ type: '', plannedAmount: 0, description: '', date: '' });
+    setNewForecast({ type: '', plannedAmount: undefined, description: '', date: '' });
     setIsAddingForecast(false);
+    setRefreshKey(prev => prev + 1);
     
     toast({
       title: "Prévision ajoutée",
@@ -124,7 +126,7 @@ export function BillForecastSummary() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="w-full max-w-4xl mx-auto" key={refreshKey}>
       <Card className="mb-6">
         <CardHeader>
           <div className="flex items-center justify-between">

@@ -33,11 +33,12 @@ export function ExpenseForecastSummary() {
   const [forecasts, setForecasts] = useState<ExpenseForecast[]>([]);
   const [newForecast, setNewForecast] = useState<Partial<ExpenseForecast>>({
     category: '',
-    plannedAmount: 0,
+    plannedAmount: undefined,
     description: '',
     date: ''
   });
   const [isAddingForecast, setIsAddingForecast] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Récupérer les catégories de dépenses depuis la base de données
   const { data: categories } = useQuery<ExpenseCategory[]>({
@@ -59,7 +60,7 @@ export function ExpenseForecastSummary() {
   };
 
   const addForecast = () => {
-    if (!newForecast.category || !newForecast.plannedAmount) {
+    if (!newForecast.category || newForecast.plannedAmount === undefined || newForecast.plannedAmount === 0) {
       toast({
         title: "Erreur",
         description: "Veuillez renseigner la catégorie et le montant prévu.",
@@ -70,7 +71,7 @@ export function ExpenseForecastSummary() {
 
     const forecast: ExpenseForecast = {
       category: newForecast.category,
-      plannedAmount: newForecast.plannedAmount,
+      plannedAmount: Number(newForecast.plannedAmount),
       actualAmount: 0,
       percentage: 0,
       description: newForecast.description || '',
@@ -80,8 +81,9 @@ export function ExpenseForecastSummary() {
     const updatedForecasts = [...forecasts, forecast];
     saveForecasts(updatedForecasts);
     
-    setNewForecast({ category: '', plannedAmount: 0, description: '', date: '' });
+    setNewForecast({ category: '', plannedAmount: undefined, description: '', date: '' });
     setIsAddingForecast(false);
+    setRefreshKey(prev => prev + 1);
     
     toast({
       title: "Prévision ajoutée",
@@ -124,7 +126,7 @@ export function ExpenseForecastSummary() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="w-full max-w-4xl mx-auto" key={refreshKey}>
       <Card className="mb-6">
         <CardHeader>
           <div className="flex items-center justify-between">
