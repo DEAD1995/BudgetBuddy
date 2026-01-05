@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { CategoryChart } from "@/components/charts/category-chart";
 import { BudgetComparison } from "@/components/budget-comparison";
-import { Download, Calendar, ArrowUpRight, ArrowDownRight, Receipt, Wallet } from "lucide-react";
+import { Download, Calendar, ArrowUpRight, ArrowDownRight, Receipt, Wallet, FileSpreadsheet } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Reports() {
@@ -50,60 +50,45 @@ export default function Reports() {
 
   return (
     <div className="space-y-4 sm:space-y-6 w-full overflow-hidden">
-      <div className="px-3 sm:px-4 lg:px-8 flex flex-col sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+      <div className="px-3 sm:px-4 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-2 sm:mt-4">
         <div>
-          <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Rapports Mensuels</h2>
-          <p className="text-gray-600 mt-2 text-sm sm:text-base">Bilans automatiques et comparaisons</p>
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Bilan Mensuel {getMonthName(selectedMonth)} {selectedYear}</h2>
+          <p className="text-gray-600 mt-1 text-sm sm:text-base">Résumé complet de vos finances pour le mois</p>
         </div>
-        <Link href="/annual-report">
-          <Button variant="outline" size="sm" className="gap-2 text-xs sm:text-sm mt-4 sm:mt-0">
-            <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
-            <span className="hidden sm:inline">Bilan</span> Annuel
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Select
+            value={`${selectedYear}-${selectedMonth.toString().padStart(2, '0')}`}
+            onValueChange={(value) => {
+              const [year, month] = value.split('-');
+              setSelectedYear(parseInt(year));
+              setSelectedMonth(parseInt(month));
+            }}
+          >
+            <SelectTrigger className="w-[140px] sm:w-[180px] bg-white border-gray-200">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {yearOptions.map(year => 
+                Array.from({ length: 12 }, (_, i) => {
+                  const month = i + 1;
+                  return (
+                    <SelectItem 
+                      key={`${year}-${month}`} 
+                      value={`${year}-${month.toString().padStart(2, '0')}`}
+                    >
+                      {getMonthName(month)} {year}
+                    </SelectItem>
+                  );
+                })
+              ).flat()}
+            </SelectContent>
+          </Select>
+          <Button className="bg-success hover:bg-success/90 text-white gap-2 text-xs sm:text-sm px-3 sm:px-4">
+            <FileSpreadsheet className="h-4 w-4" />
+            <span className="hidden sm:inline">Exporter </span>Excel
           </Button>
-        </Link>
+        </div>
       </div>
-
-      {/* Month Selector */}
-      <Card className="mx-3 sm:mx-4 lg:mx-8">
-        <CardContent className="p-4 sm:p-6">
-          <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900">Sélectionner la Période</h3>
-            <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-3">
-              <Select
-                value={`${selectedYear}-${selectedMonth.toString().padStart(2, '0')}`}
-                onValueChange={(value) => {
-                  const [year, month] = value.split('-');
-                  setSelectedYear(parseInt(year));
-                  setSelectedMonth(parseInt(month));
-                }}
-              >
-                <SelectTrigger className="w-full sm:w-48 min-w-0">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {yearOptions.map(year => 
-                    Array.from({ length: 12 }, (_, i) => {
-                      const month = i + 1;
-                      return (
-                        <SelectItem 
-                          key={`${year}-${month}`} 
-                          value={`${year}-${month.toString().padStart(2, '0')}`}
-                        >
-                          {getMonthName(month)} {year}
-                        </SelectItem>
-                      );
-                    })
-                  ).flat()}
-                </SelectContent>
-              </Select>
-              <Button className="bg-primary hover:bg-blue-700 w-full sm:w-auto text-xs sm:text-sm">
-                <Download className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">Exporter </span>PDF
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Financial Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mx-3 sm:mx-4 lg:mx-8">
