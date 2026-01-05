@@ -305,5 +305,3 @@ export function BudgetComparison({ year, month }: BudgetComparisonProps) {
     </div>
   );
 }
-  );
-}
