@@ -11,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CategoryChart } from "@/components/charts/category-chart";
 import { BudgetComparison } from "@/components/budget-comparison";
 import { Download, Calendar, ArrowUpRight, ArrowDownRight, Receipt, Wallet, FileSpreadsheet } from "lucide-react";
 import { Link } from "wouter";
@@ -23,10 +22,6 @@ export default function Reports() {
 
   const { data: stats, isLoading } = useQuery<MonthlyStats>({
     queryKey: [`/api/stats/${selectedYear}/${selectedMonth}`],
-  });
-
-  const { data: categoryData } = useQuery<CategoryBreakdown[]>({
-    queryKey: [`/api/categories/${selectedYear}/${selectedMonth}`],
   });
 
   // Generate year/month options
@@ -49,7 +44,7 @@ export default function Reports() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6 w-full overflow-hidden">
+    <div className="space-y-4 sm:space-y-6 w-full overflow-hidden pb-8">
       <div className="px-3 sm:px-4 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-2 sm:mt-4">
         <div>
           <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Bilan Mensuel {getMonthName(selectedMonth)} {selectedYear}</h2>
@@ -158,44 +153,6 @@ export default function Reports() {
       <div className="mx-3 sm:mx-4 lg:mx-8">
         <BudgetComparison year={selectedYear} month={selectedMonth} />
       </div>
-
-      {/* Category Breakdown */}
-      <Card className="mx-3 sm:mx-4 lg:mx-8">
-        <CardHeader>
-          <CardTitle className="text-lg sm:text-xl">Répartition par Catégorie</CardTitle>
-        </CardHeader>
-        <CardContent className="p-4 sm:p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-            <div className="order-2 lg:order-1">
-              <CategoryChart data={categoryData || []} />
-            </div>
-            <div className="space-y-3 order-1 lg:order-2">
-              {categoryData?.map((category) => (
-                <div key={category.category} className="flex items-center justify-between py-2 border-b border-gray-100">
-                  <div className="flex items-center min-w-0 flex-1">
-                    <div 
-                      className="w-3 h-3 sm:w-4 sm:h-4 rounded mr-2 sm:mr-3 flex-shrink-0" 
-                      style={{ backgroundColor: category.color }}
-                    ></div>
-                    <span className="text-gray-700 text-sm sm:text-base truncate">{category.category}</span>
-                  </div>
-                  <div className="text-right flex-shrink-0 ml-2">
-                    <div className="font-semibold text-gray-900 text-sm sm:text-base">
-                      {formatCurrency(category.amount)}
-                    </div>
-                    <div className="text-xs sm:text-sm text-gray-500">
-                      {category.percentage.toFixed(1)}%
-                    </div>
-                  </div>
-                </div>
-              ))}
-              {(!categoryData || categoryData.length === 0) && (
-                <p className="text-gray-500 text-center py-8">Aucune donnée pour cette période</p>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
