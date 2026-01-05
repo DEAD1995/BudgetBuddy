@@ -141,6 +141,15 @@ export function BudgetComparison({ year, month }: BudgetComparisonProps) {
                     </tr>
                   );
                 })}
+                {/* Factures Subtotal Row */}
+                <tr className="bg-blue-50/50 font-bold border-t border-blue-200">
+                  <td className="p-3 text-blue-800">Sous-total Factures</td>
+                  <td className="p-3 text-right text-blue-800">{formatCurrency(forecastedBillsTotal)}</td>
+                  <td className="p-3 text-right text-blue-800">{formatCurrency(realBillsTotal)}</td>
+                  <td className={`p-3 text-right ${realBillsTotal > forecastedBillsTotal ? 'text-red-700' : 'text-green-700'}`}>
+                    {realBillsTotal > forecastedBillsTotal ? '+' : ''}{formatCurrency(realBillsTotal - forecastedBillsTotal)}
+                  </td>
+                </tr>
 
                 {/* Dépenses Rows */}
                 <tr className="bg-red-50/30">
@@ -161,6 +170,15 @@ export function BudgetComparison({ year, month }: BudgetComparisonProps) {
                     </tr>
                   );
                 })}
+                {/* Dépenses Subtotal Row */}
+                <tr className="bg-red-50/50 font-bold border-t border-red-200">
+                  <td className="p-3 text-red-800">Sous-total Dépenses</td>
+                  <td className="p-3 text-right text-red-800">{formatCurrency(forecastedExpensesTotal)}</td>
+                  <td className="p-3 text-right text-red-800">{formatCurrency(realExpensesTotal)}</td>
+                  <td className={`p-3 text-right ${realExpensesTotal > forecastedExpensesTotal ? 'text-red-700' : 'text-green-700'}`}>
+                    {realExpensesTotal > forecastedExpensesTotal ? '+' : ''}{formatCurrency(realExpensesTotal - forecastedExpensesTotal)}
+                  </td>
+                </tr>
 
                 {/* Totals Row */}
                 <tr className="bg-gray-100 font-bold border-t-2 border-gray-200">
