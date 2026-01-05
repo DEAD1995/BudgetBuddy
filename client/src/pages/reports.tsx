@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { CategoryChart } from "@/components/charts/category-chart";
 import { BudgetComparison } from "@/components/budget-comparison";
-import { Download, Calendar } from "lucide-react";
+import { Download, Calendar, ArrowUpRight, ArrowDownRight, Receipt, Wallet } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Reports() {
@@ -104,6 +104,70 @@ export default function Reports() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Financial Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mx-3 sm:mx-4 lg:mx-8">
+        <Card className="bg-green-50/50 border-green-100">
+          <CardContent className="p-4 sm:p-6 flex justify-between items-start">
+            <div>
+              <p className="text-[10px] sm:text-xs font-bold text-green-600 uppercase tracking-wider mb-1">Total Revenus</p>
+              <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-green-700">
+                {formatCurrency(stats?.totalIncome || 0)}
+              </h3>
+            </div>
+            <div className="bg-green-100 p-2 rounded-full">
+              <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5 text-green-600" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-red-50/50 border-red-100">
+          <CardContent className="p-4 sm:p-6 flex justify-between items-start">
+            <div>
+              <p className="text-[10px] sm:text-xs font-bold text-red-600 uppercase tracking-wider mb-1">Total Dépenses</p>
+              <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-red-700">
+                {formatCurrency(stats?.totalExpenses || 0)}
+              </h3>
+            </div>
+            <div className="bg-red-100 p-2 rounded-full">
+              <ArrowDownRight className="h-4 w-4 sm:h-5 sm:w-5 text-red-600" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-amber-50/50 border-amber-100">
+          <CardContent className="p-4 sm:p-6 flex justify-between items-start">
+            <div>
+              <p className="text-[10px] sm:text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">Total Factures</p>
+              <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-amber-700">
+                {formatCurrency(stats?.totalBills || 0)}
+              </h3>
+            </div>
+            <div className="bg-amber-100 p-2 rounded-full">
+              <Receipt className="h-4 w-4 sm:h-5 sm:w-5 text-amber-600" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-slate-50 border-slate-200">
+          <CardContent className="p-4 sm:p-6 flex justify-between items-start">
+            <div>
+              <p className="text-[10px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Balance Nette</p>
+              <h3 className={`text-lg sm:text-xl lg:text-2xl font-bold ${((stats?.balance || 0) >= 0) ? 'text-slate-900' : 'text-red-600'}`}>
+                {formatCurrency(stats?.balance || 0)}
+              </h3>
+              {stats?.totalIncome ? (
+                <p className="text-[10px] sm:text-xs text-slate-500 mt-1">
+                  Taux d'épargne: {((stats.balance / stats.totalIncome) * 100).toFixed(1)}%
+                </p>
+              ) : null}
+            </div>
+            <div className="bg-slate-100 p-2 rounded-full">
+              <Wallet className="h-4 w-4 sm:h-5 sm:w-5 text-slate-600" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Budget Comparison: Real vs Forecasted */}
       <div className="mx-3 sm:mx-4 lg:mx-8">
