@@ -51,6 +51,12 @@ export default function Reports() {
           <p className="text-gray-600 mt-1 text-sm sm:text-base">Résumé complet de vos finances pour le mois</p>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
+          <Link href="/annual-report">
+            <Button variant="outline" size="sm" className="gap-2 text-xs sm:text-sm">
+              <Calendar className="h-4 w-4" />
+              <span className="hidden sm:inline">Bilan</span> Annuel
+            </Button>
+          </Link>
           <Select
             value={`${selectedYear}-${selectedMonth.toString().padStart(2, '0')}`}
             onValueChange={(value) => {
