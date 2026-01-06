@@ -272,57 +272,61 @@ export default function Bills() {
               </div>
 
               {/* Desktop Table View */}
-              <div className="hidden sm:block overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-100 text-left">
-                      <th className="py-4 px-4 font-bold text-xs text-gray-500 uppercase tracking-wider">Date</th>
-                      <th className="py-4 px-4 font-bold text-xs text-gray-500 uppercase tracking-wider">Description</th>
-                      <th className="py-4 px-4 font-bold text-xs text-gray-500 uppercase tracking-wider">Type</th>
-                      <th className="py-4 px-4 font-bold text-xs text-gray-500 uppercase tracking-wider text-right">Montant</th>
-                      <th className="py-4 px-4 font-bold text-xs text-gray-500 uppercase tracking-wider text-center">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {bills.map((bill) => (
-                      <tr key={bill.id} className="hover:bg-gray-50 transition-colors">
-                        <td className="py-4 px-4 text-sm text-gray-600 font-medium">
-                          {formatDate(bill.date)}
-                        </td>
-                        <td className="py-4 px-4 text-sm text-gray-900 font-bold">{bill.description || bill.type}</td>
-                        <td className="py-4 px-4">
-                          <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-[10px] font-bold uppercase tracking-wider">
-                            {bill.type}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4 text-right font-bold text-red-600">
-                          {formatCurrency(Number(bill.amount))}
-                        </td>
-                        <td className="py-4 px-4">
-                          <div className="flex items-center justify-center space-x-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-gray-400 hover:text-blue-500"
-                              onClick={() => handleEdit(bill)}
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-gray-400 hover:text-red-500"
-                              onClick={() => handleDelete(bill.id)}
-                              disabled={deleteBillMutation.isPending}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </td>
+              <div className="hidden sm:block w-full">
+                <div className="min-w-full inline-block align-middle">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-gray-100 text-left">
+                        <th className="py-4 px-2 font-bold text-[10px] md:text-xs text-gray-500 uppercase tracking-wider">Date</th>
+                        <th className="py-4 px-2 font-bold text-[10px] md:text-xs text-gray-500 uppercase tracking-wider">Description</th>
+                        <th className="py-4 px-2 font-bold text-[10px] md:text-xs text-gray-500 uppercase tracking-wider">Type</th>
+                        <th className="py-4 px-2 font-bold text-[10px] md:text-xs text-gray-500 uppercase tracking-wider text-right">Montant</th>
+                        <th className="py-4 px-2 font-bold text-[10px] md:text-xs text-gray-500 uppercase tracking-wider text-center">Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-gray-50">
+                      {bills.map((bill) => (
+                        <tr key={bill.id} className="hover:bg-gray-50 transition-colors">
+                          <td className="py-4 px-2 text-[11px] md:text-sm text-gray-600 font-medium whitespace-nowrap">
+                            {formatDate(bill.date)}
+                          </td>
+                          <td className="py-4 px-2 text-[11px] md:text-sm text-gray-900 font-bold max-w-[100px] md:max-w-xs truncate">
+                            {bill.description || bill.type}
+                          </td>
+                          <td className="py-4 px-2">
+                            <span className="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded text-[9px] md:text-[10px] font-bold uppercase tracking-wider">
+                              {bill.type}
+                            </span>
+                          </td>
+                          <td className="py-4 px-2 text-right font-bold text-red-600 text-[11px] md:text-sm whitespace-nowrap">
+                            {formatCurrency(Number(bill.amount))}
+                          </td>
+                          <td className="py-4 px-2">
+                            <div className="flex items-center justify-center space-x-0.5 md:space-x-1">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 md:h-8 md:w-8 text-gray-400 hover:text-blue-500"
+                                onClick={() => handleEdit(bill)}
+                              >
+                                <Edit className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 md:h-8 md:w-8 text-gray-400 hover:text-red-500"
+                                onClick={() => handleDelete(bill.id)}
+                                disabled={deleteBillMutation.isPending}
+                              >
+                                <Trash2 className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
               </>
             )}
