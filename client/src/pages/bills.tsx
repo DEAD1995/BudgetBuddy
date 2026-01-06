@@ -114,7 +114,12 @@ export default function Bills() {
     setIsEditDialogOpen(true);
   };
 
-  const totalBills = bills?.reduce((sum, bill) => sum + parseFloat(bill.amount), 0) || 0;
+  const getMonthName = (month: number) => {
+    const date = new Date(2000, month - 1);
+    return date.toLocaleString('fr-FR', { month: 'long' });
+  };
+
+  const totalBills = bills?.reduce((sum, bill) => sum + Number(bill.amount), 0) || 0;
   const recurringBills = bills?.filter(bill => bill.type === 'recurrente') || [];
   const oneTimeBills = bills?.filter(bill => bill.type === 'ponctuelle') || [];
   const totalRecurring = recurringBills.reduce((sum, bill) => sum + parseFloat(bill.amount), 0);
