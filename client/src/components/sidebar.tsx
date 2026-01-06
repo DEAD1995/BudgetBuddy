@@ -24,7 +24,6 @@ const navigation = [
   { name: "Factures", href: "/bills", icon: FileText },
   { name: "Revenus", href: "/income", icon: TrendingUp },
   { name: "Rapports", href: "/reports", icon: BarChart3 },
-  { name: "Historique", href: "/history", icon: History },
 ];
 
 export function Sidebar() {
