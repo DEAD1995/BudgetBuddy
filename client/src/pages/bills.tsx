@@ -138,21 +138,21 @@ export default function Bills() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6 w-full overflow-hidden">
-      <div className="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:items-start sm:space-y-0">
+    <div className="space-y-6 w-full overflow-hidden pb-10">
+      <div className="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:items-center sm:space-y-0">
         <div>
           <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Gestion des Factures</h2>
-          <p className="text-gray-600 mt-2 text-sm sm:text-base">Suivez vos factures récurrentes et ponctuelles</p>
+          <p className="text-gray-600 mt-1 text-sm sm:text-base">Suivez vos factures récurrentes et ponctuelles</p>
         </div>
         <div className="flex flex-wrap gap-2 sm:gap-3">
           <Link href="/bill-types">
             <Button 
               variant="outline"
               size="sm"
-              className="border-purple-600 text-purple-600 hover:bg-purple-50 text-xs sm:text-sm"
+              className="border-gray-200 text-gray-600 hover:bg-gray-50 text-xs sm:text-sm"
             >
-              <Settings className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline">Gérer les</span> Types
+              <Settings className="mr-2 h-4 w-4" />
+              Gérer les Types
             </Button>
           </Link>
           <Link href="/bill-forecasts">
@@ -160,7 +160,7 @@ export default function Bills() {
               size="sm"
               className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white text-xs sm:text-sm"
             >
-              <Target className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+              <Target className="mr-2 h-4 w-4" />
               Prévisions
             </Button>
           </Link>
@@ -169,178 +169,161 @@ export default function Bills() {
         </div>
       </div>
 
-      {/* Bills Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        <Card>
-          <CardContent className="p-4 sm:p-6">
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">Factures du Mois</h3>
-            <p className="text-2xl sm:text-3xl font-bold text-destructive">{formatCurrency(totalBills)}</p>
-            <p className="text-sm text-gray-500 mt-1">{bills?.length || 0} factures payées</p>
-          </CardContent>
-        </Card>
+      {/* Add Bill Section */}
+      <BillForm />
 
-        <Card>
-          <CardContent className="p-4 sm:p-6">
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">Factures Récurrentes</h3>
-            <p className="text-2xl sm:text-3xl font-bold text-warning">{formatCurrency(totalRecurring)}</p>
-            <p className="text-sm text-gray-500 mt-1">{recurringBills.length} factures mensuelles</p>
-          </CardContent>
-        </Card>
+      <div className="space-y-6">
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Résumé des Factures - {getMonthName(selectedMonth)} {selectedYear}</h2>
+        
+        {/* Centered Total Card */}
+        <div className="flex justify-center">
+          <Card className="w-full max-w-md bg-red-50/30 border-red-100 shadow-sm">
+            <CardContent className="p-8 text-center flex flex-col items-center">
+              <p className="text-sm sm:text-base font-semibold text-gray-600 mb-3">Total des factures</p>
+              <p className="text-3xl sm:text-4xl font-bold text-red-600 mb-3">{formatCurrency(totalBills)}</p>
+              <p className="text-xs sm:text-sm text-gray-500 font-medium">{bills?.length || 0} facture(s) ce mois-ci</p>
+            </CardContent>
+          </Card>
+        </div>
 
-        <Card>
-          <CardContent className="p-4 sm:p-6">
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">Factures Ponctuelles</h3>
-            <p className="text-2xl sm:text-3xl font-bold text-primary">{formatCurrency(totalOneTime)}</p>
-            <p className="text-sm text-gray-500 mt-1">{oneTimeBills.length} factures exceptionnelles</p>
+        {/* Filters and List */}
+        <Card className="border-gray-100 shadow-sm">
+          <CardHeader className="pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <CardTitle className="text-lg font-bold">Liste des Factures</CardTitle>
+              <div className="flex gap-2 w-full sm:w-auto">
+                <Select value={String(selectedYear)} onValueChange={(value) => setSelectedYear(Number(value))}>
+                  <SelectTrigger className="w-full sm:w-[120px] bg-white border-gray-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="2024">2024</SelectItem>
+                    <SelectItem value="2025">2025</SelectItem>
+                    <SelectItem value="2026">2026</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                <Select value={String(selectedMonth)} onValueChange={(value) => setSelectedMonth(Number(value))}>
+                  <SelectTrigger className="w-full sm:w-[150px] bg-white border-gray-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.from({ length: 12 }, (_, i) => (
+                      <SelectItem key={i + 1} value={String(i + 1)}>
+                        {getMonthName(i + 1)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {!bills || bills.length === 0 ? (
+              <p className="text-gray-500 text-center py-12">Aucune facture pour {getMonthName(selectedMonth)} {selectedYear}</p>
+            ) : (
+              <>
+              {/* Mobile Cards View */}
+              <div className="block sm:hidden space-y-3">
+                {bills.map((bill) => (
+                  <div key={bill.id} className="border border-gray-100 rounded-lg p-4 bg-white shadow-sm">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="flex-1">
+                        <p className="font-bold text-gray-900 text-sm">{bill.description || bill.type}</p>
+                        <p className="text-[10px] text-gray-500 font-medium">{formatDate(bill.date)}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-red-600 text-sm">
+                          {formatCurrency(Number(bill.amount))}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex justify-between items-center mt-3 pt-3 border-t border-gray-50">
+                      <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px] font-bold uppercase tracking-wider">
+                        {bill.type}
+                      </span>
+                      <div className="flex space-x-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0 text-gray-400 hover:text-blue-500"
+                          onClick={() => handleEdit(bill)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0 text-gray-400 hover:text-red-500"
+                          onClick={() => handleDelete(bill.id)}
+                          disabled={deleteBillMutation.isPending}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-gray-100 text-left">
+                      <th className="py-4 px-4 font-bold text-xs text-gray-500 uppercase tracking-wider">Date</th>
+                      <th className="py-4 px-4 font-bold text-xs text-gray-500 uppercase tracking-wider">Description</th>
+                      <th className="py-4 px-4 font-bold text-xs text-gray-500 uppercase tracking-wider">Type</th>
+                      <th className="py-4 px-4 font-bold text-xs text-gray-500 uppercase tracking-wider text-right">Montant</th>
+                      <th className="py-4 px-4 font-bold text-xs text-gray-500 uppercase tracking-wider text-center">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {bills.map((bill) => (
+                      <tr key={bill.id} className="hover:bg-gray-50 transition-colors">
+                        <td className="py-4 px-4 text-sm text-gray-600 font-medium">
+                          {formatDate(bill.date)}
+                        </td>
+                        <td className="py-4 px-4 text-sm text-gray-900 font-bold">{bill.description || bill.type}</td>
+                        <td className="py-4 px-4">
+                          <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-[10px] font-bold uppercase tracking-wider">
+                            {bill.type}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 text-right font-bold text-red-600">
+                          {formatCurrency(Number(bill.amount))}
+                        </td>
+                        <td className="py-4 px-4">
+                          <div className="flex items-center justify-center space-x-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-gray-400 hover:text-blue-500"
+                              onClick={() => handleEdit(bill)}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-gray-400 hover:text-red-500"
+                              onClick={() => handleDelete(bill.id)}
+                              disabled={deleteBillMutation.isPending}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>
-
-      <BillForm />
-
-      <Card>
-        <CardHeader className="pb-4">
-          <div className="flex flex-col space-y-4">
-            <CardTitle className="text-lg sm:text-xl">Factures de {selectedMonth}/{selectedYear}</CardTitle>
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
-              <Select value={String(selectedYear)} onValueChange={(value) => setSelectedYear(Number(value))}>
-                <SelectTrigger className="w-full min-w-0">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="2024">2024</SelectItem>
-                  <SelectItem value="2025">2025</SelectItem>
-                  <SelectItem value="2026">2026</SelectItem>
-                </SelectContent>
-              </Select>
-              
-              <Select value={String(selectedMonth)} onValueChange={(value) => setSelectedMonth(Number(value))}>
-                <SelectTrigger className="w-full min-w-0">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">Janvier</SelectItem>
-                  <SelectItem value="2">Février</SelectItem>
-                  <SelectItem value="3">Mars</SelectItem>
-                  <SelectItem value="4">Avril</SelectItem>
-                  <SelectItem value="5">Mai</SelectItem>
-                  <SelectItem value="6">Juin</SelectItem>
-                  <SelectItem value="7">Juillet</SelectItem>
-                  <SelectItem value="8">Août</SelectItem>
-                  <SelectItem value="9">Septembre</SelectItem>
-                  <SelectItem value="10">Octobre</SelectItem>
-                  <SelectItem value="11">Novembre</SelectItem>
-                  <SelectItem value="12">Décembre</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {!bills || bills.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">Aucune facture pour {selectedMonth}/{selectedYear}</p>
-          ) : (
-            <>
-            {/* Mobile Cards View */}
-            <div className="block sm:hidden space-y-3">
-              {bills.map((bill) => (
-                <div key={bill.id} className="border border-gray-200 rounded-lg p-4 bg-white">
-                  <div className="flex justify-between items-start mb-2">
-                    <div className="flex-1">
-                      <p className="font-medium text-gray-900 text-sm">{bill.description}</p>
-                      <p className="text-xs text-gray-500">{formatDate(bill.date)}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-destructive text-sm">
-                        {formatCurrency(parseFloat(bill.amount))}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">
-                      {bill.type === 'recurrente' ? 'Récurrente' : 'Ponctuelle'}
-                    </span>
-                    <div className="flex space-x-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 p-0 text-gray-500 hover:text-primary"
-                        onClick={() => handleEdit(bill)}
-                      >
-                        <Edit className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 p-0 text-gray-500 hover:text-destructive"
-                        onClick={() => handleDelete(bill.id)}
-                        disabled={deleteBillMutation.isPending}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Desktop Table View */}
-            <div className="hidden sm:block overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-4 font-medium text-gray-600">Date Paiement</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-600">Description</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-600">Type</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-600">Montant</th>
-                    <th className="text-center py-3 px-4 font-medium text-gray-600">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bills.map((bill) => (
-                    <tr key={bill.id} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="py-3 px-4 text-gray-700">
-                        {formatDate(bill.date)}
-                      </td>
-                      <td className="py-3 px-4 text-gray-900">{bill.description}</td>
-                      <td className="py-3 px-4">
-                        <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">
-                          {bill.type === 'recurrente' ? 'Récurrente' : 'Ponctuelle'}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right font-medium text-destructive">
-                        {formatCurrency(parseFloat(bill.amount))}
-                      </td>
-                      <td className="py-3 px-4 text-center">
-                        <div className="flex items-center justify-center space-x-2">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-gray-500 hover:text-primary"
-                            onClick={() => handleEdit(bill)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-gray-500 hover:text-destructive"
-                            onClick={() => handleDelete(bill.id)}
-                            disabled={deleteBillMutation.isPending}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
 
       {/* Dialog pour modifier une facture */}
       <EditBillDialog

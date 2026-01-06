@@ -77,82 +77,22 @@ export function BillForm() {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6">
-      <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Enregistrer une Facture Payée</h3>
+    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6 mb-6">
+      <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-6">Ajouter une Facture</h3>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <FormField
-            control={form.control}
-            name="type"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Type de Facture</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Sélectionner..." />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {billTypes?.map((type) => (
-                      <SelectItem key={type.id} value={type.name}>
-                        {type.name.charAt(0).toUpperCase() + type.name.slice(1)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="date"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Date de Paiement</FormLabel>
-                <FormControl>
-                  <Input 
-                    type="date" 
-                    max={getMaxDateString()}
-                    {...field} 
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="amount"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Montant Payé (FCFA)</FormLabel>
-                <FormControl>
-                  <Input 
-                    type="number" 
-                    step="0.01" 
-                    placeholder="0.00"
-                    {...field} 
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="md:col-span-2 lg:col-span-3">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <FormField
               control={form.control}
-              name="description"
+              name="date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description de la Facture</FormLabel>
+                  <FormLabel className="text-gray-700 font-semibold">Date de la Facture</FormLabel>
                   <FormControl>
                     <Input 
-                      placeholder="Ex: Facture EDF Décembre 2024"
+                      type="date" 
+                      max={getMaxDateString()}
+                      className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all"
                       {...field} 
                     />
                   </FormControl>
@@ -160,15 +100,82 @@ export function BillForm() {
                 </FormItem>
               )}
             />
+
+            <FormField
+              control={form.control}
+              name="amount"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-gray-700 font-semibold">Montant (FCFA)</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number" 
+                      step="0.01" 
+                      placeholder="0.00"
+                      className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all"
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-gray-700 font-semibold">Type de Facture</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all">
+                        <SelectValue placeholder="Sélectionner..." />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {billTypes?.map((type) => (
+                        <SelectItem key={type.id} value={type.name}>
+                          {type.name.charAt(0).toUpperCase() + type.name.slice(1)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
 
-          <div className="md:col-span-2 lg:col-span-3 flex justify-end">
+          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-end">
+            <div className="flex-1 w-full">
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-gray-700 font-semibold">Description (optionnel)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="Description de la facture (optionnel)..."
+                        className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all"
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <Button 
               type="submit" 
-              className="bg-primary hover:bg-blue-700"
+              className="w-full sm:w-auto bg-blue-500 hover:bg-blue-600 text-white px-8 h-10 shadow-sm transition-all"
               disabled={createBillMutation.isPending}
             >
-              {createBillMutation.isPending ? "Enregistrement..." : "Enregistrer la Facture"}
+              {createBillMutation.isPending ? "..." : ""}
+              <div className="w-5 h-5 bg-white/20 rounded-full flex items-center justify-center">
+                <span className="text-white">+</span>
+              </div>
             </Button>
           </div>
         </form>
